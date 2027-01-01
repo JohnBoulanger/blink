@@ -12,37 +12,34 @@
   width: 100%;
   height: 100%;
   min-height: 180px;
-  font-family: var(--font-body);
 }
 
 /* price pill: one per shift */
 .map-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: var(--radius-full);
+  min-height: 24px;
+  padding: 0 7px;
+  border-radius: 5px;
   background: var(--color-surface);
   box-shadow: var(--shadow-tier);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: 600;
   line-height: 1;
   color: var(--color-ink);
   white-space: nowrap;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s var(--ease-out);
+    color 0.15s ease;
 }
 
 .map-pill:hover {
-  transform: scale(1.06);
+  background: var(--color-surface-muted);
 }
 
 .map-pill.active {
   background: var(--color-brand);
   color: var(--color-on-primary);
-  transform: scale(1.06);
 }
 
 /* cluster bubble: nearby pins merged while zoomed out */
@@ -50,21 +47,20 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: var(--radius-full);
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
   background: var(--color-ink);
   box-shadow: var(--shadow-tier);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1;
   color: var(--color-on-primary);
   white-space: nowrap;
-  transition: transform 0.15s var(--ease-out);
 }
 
 .map-cluster:hover {
-  transform: scale(1.06);
+  background: #000000;
 }
 
 .map-cluster.active {
@@ -156,7 +152,6 @@
   position: relative;
   display: flex;
   width: 344px;
-  font-family: var(--font-body);
 }
 
 /* a compact photo column keeps the card small enough for short maps */
@@ -164,10 +159,6 @@
   flex: 0 0 96px;
   aspect-ratio: auto;
   border-radius: 0;
-}
-
-.map-card .clinic-photo-note {
-  display: none;
 }
 
 .map-card-body {
@@ -251,7 +242,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .map-pill,
-  .map-cluster,
   .map-dot-mark,
   .map-dot-name {
     transition: none;

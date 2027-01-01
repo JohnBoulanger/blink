@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import api from "../../../utils/api";
 import useDebounce from "../../../hooks/useDebounce";
+import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import StatusBadge from "../../../components/StatusBadge";
-import SearchPill from "../../../components/SearchPill";
+import SearchField from "../../../components/SearchField";
 import ErrorBanner from "../../../components/ErrorBanner";
 import Select from "../../../components/Select";
-import "./style.css";
 
 interface User {
   id: number;
@@ -35,7 +35,7 @@ export default function AdminUsers() {
   // per-row suspend loading state
   const [pendingId, setPendingId] = useState<number | null>(null);
 
-  const limit = 10;
+  const limit = 20;
   const debouncedKeyword = useDebounce(keyword, 300);
 
   // track previous filter values to detect changes and reset page atomically
@@ -104,44 +104,36 @@ export default function AdminUsers() {
   const totalPages = Math.ceil(count / limit);
 
   return (
-    <div className="AdminUsers page-enter">
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Users</h1>
-          <p className="page-subtitle" aria-live="polite">
-            {loading ? "Loading users…" : `${count} professional${count !== 1 ? "s" : ""}`}
-          </p>
-        </div>
-      </header>
+    <div className="AdminUsers">
+      <PageHeader title="Users" meta={loading ? "" : count} />
 
-      {/* search + filter controls */}
       <div className="filter-bar" role="group" aria-label="Filter users">
-        <SearchPill
+        <SearchField
           value={keyword}
           onChange={setKeyword}
           label="Search users"
-          placeholder="Search name, email or phone"
+          placeholder="Name, email or phone"
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Filter by activation"
           value={activatedFilter}
           onChange={setActivatedFilter}
           active={activatedFilter !== ""}
           options={[
-            { value: "", label: "Any activation" },
+            { value: "", label: "All accounts" },
             { value: "true", label: "Activated" },
             { value: "false", label: "Not activated" },
           ]}
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Filter by suspension"
           value={suspendedFilter}
           onChange={setSuspendedFilter}
           active={suspendedFilter !== ""}
           options={[
-            { value: "", label: "Any access" },
+            { value: "", label: "Active and suspended" },
             { value: "false", label: "Active only" },
             { value: "true", label: "Suspended only" },
           ]}
@@ -155,7 +147,7 @@ export default function AdminUsers() {
       ) : users.length === 0 ? (
         <div className="empty-state">
           <p className="empty-state-title">No users match these filters</p>
-          <p>Try a shorter search, or reset the activation and access filters.</p>
+          <p>Try a shorter search, or clear the filters.</p>
         </div>
       ) : (
         <>
@@ -187,7 +179,7 @@ export default function AdminUsers() {
                     </td>
                     <td data-label="Account">
                       {user.activated ? (
-                        <StatusBadge tone="success">Activated</StatusBadge>
+                        <StatusBadge tone="plain">Activated</StatusBadge>
                       ) : (
                         <StatusBadge tone="pending">Not activated</StatusBadge>
                       )}
@@ -196,13 +188,13 @@ export default function AdminUsers() {
                       {user.suspended ? (
                         <StatusBadge tone="ended">Suspended</StatusBadge>
                       ) : (
-                        <StatusBadge tone="success">Active</StatusBadge>
+                        <StatusBadge tone="plain">Active</StatusBadge>
                       )}
                     </td>
                     <td className="cell-actions">
                       <button
                         type="button"
-                        className={`btn-sm ${user.suspended ? "btn-primary" : "btn-secondary"} au-action`}
+                        className="text-link"
                         disabled={pendingId === user.id}
                         onClick={() => toggleSuspend(user)}
                         aria-label={`${user.suspended ? "Unsuspend" : "Suspend"} ${user.first_name} ${user.last_name}`}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import axios from "axios";
 import api from "../../../utils/api";
 import { useAuth } from "../../../contexts/AuthContext/AuthContext";
@@ -7,7 +7,7 @@ import LoadingSpinner from "../../../components/LoadingSpinner";
 import BackLink from "../../../components/BackLink";
 import ClinicPhoto from "../../../components/ClinicPhoto";
 import ClinicMap from "../../../components/ClinicMap";
-import { formatRate, formatShiftWhen } from "../../../utils/format";
+import ShiftBoard from "../../../components/ShiftBoard";
 import useDemoLogin from "../Landing/useDemoLogin";
 import type { PublicShift } from "../Landing/types";
 import "./style.css";
@@ -80,7 +80,7 @@ export default function PublicBusinessProfile() {
 
   if (error || !business) {
     return (
-      <div className="PublicBusinessProfile page-enter">
+      <div className="PublicBusinessProfile">
         <BackLink to="/businesses">All clinics</BackLink>
         <p className="error-message" role="alert">
           {error || "Business not found"}
@@ -100,101 +100,57 @@ export default function PublicBusinessProfile() {
   const signsInAsDemo = !isAuthenticated || role !== "regular";
 
   return (
-    <div className="PublicBusinessProfile page-enter">
+    <div className="PublicBusinessProfile">
       <BackLink to="/businesses">All clinics</BackLink>
-
-      <ClinicPhoto
-        businessId={business.id}
-        businessName={business.business_name}
-        className="pbp-photo"
-      />
 
       <div className="pbp-layout">
         <div className="pbp-main">
-          <header className="pbp-header">
-            {avatarUrl && <img src={avatarUrl} alt="" className="pbp-avatar" />}
-            <div className="pbp-heading">
-              <h1>{business.business_name}</h1>
-              <p className="pbp-address">{business.postal_address}</p>
-            </div>
+          <header>
+            <h1>{business.business_name}</h1>
+            <p className="pbp-address">{business.postal_address}</p>
+            {business.biography && <p className="pbp-bio">{business.biography}</p>}
           </header>
 
-          {business.biography && (
-            <section className="pbp-section" aria-labelledby="pbp-about-title">
-              <h2 id="pbp-about-title">About</h2>
-              <p className="pbp-bio">{business.biography}</p>
-            </section>
-          )}
-
           {shifts.length > 0 && (
-            <section className="pbp-section" aria-labelledby="pbp-shifts-title">
-              <div className="pbp-section-head">
-                <h2 id="pbp-shifts-title">Upcoming open shifts</h2>
-                {signsInAsDemo && (
-                  <p className="pbp-section-note">
-                    Opening a shift signs you in as Alice, a demo professional.
-                  </p>
-                )}
-              </div>
+            <section aria-labelledby="pbp-shifts-title">
+              <h2 id="pbp-shifts-title">Open shifts</h2>
               {demo.error && (
                 <p className="error-message" role="alert">
                   {demo.error}
                 </p>
               )}
-              {/* the clinic is the page, so rows leave out its name and photo */}
-              <ul className="pbp-shifts">
-                {shifts.map((shift) => {
-                  const opening = demo.pending !== null && openingId === shift.id;
-                  return (
-                    <li key={shift.id}>
-                      <Link
-                        to={`/jobs/${shift.id}`}
-                        className="pbp-shift-row"
-                        onClick={(e) => openShift(e, shift.id)}
-                        aria-busy={opening}
-                      >
-                        <span className="pbp-shift-main">
-                          <span className="pbp-shift-title">{shift.position_type.name}</span>
-                          <span className="pbp-shift-meta tabular">
-                            {formatShiftWhen(shift.start_time, shift.end_time)}
-                          </span>
-                        </span>
-                        <span className="pbp-shift-rate tabular">
-                          {formatRate(shift.salary_min, shift.salary_max)}
-                          <span className="pbp-shift-rate-unit"> /hr</span>
-                        </span>
-                        {opening ? (
-                          <span className="btn-spinner pbp-shift-spinner" aria-hidden="true" />
-                        ) : (
-                          <svg
-                            className="pbp-shift-chevron"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="M9 6l6 6-6 6"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              <ShiftBoard
+                shifts={shifts}
+                headingLevel={3}
+                showClinic={false}
+                onOpen={openShift}
+                openingId={demo.pending !== null ? openingId : null}
+              />
+              {signsInAsDemo && (
+                <p className="pbp-note">
+                  Opening a shift signs you in as Alice Lin, a sample account.
+                </p>
+              )}
             </section>
           )}
+        </div>
 
+        <aside className="pbp-side" aria-label="Contact and location">
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="" className="pbp-photo" />
+          ) : (
+            <ClinicPhoto
+              businessId={business.id}
+              businessName={business.business_name}
+              className="pbp-photo"
+            />
+          )}
+          <div>
+            <p>{business.phone_number}</p>
+            <p className="pbp-email">{business.email}</p>
+          </div>
           {located && (
-            <section className="pbp-section" aria-labelledby="pbp-map-title">
-              <h2 id="pbp-map-title">Where the clinic is</h2>
-              <p className="pbp-text">{business.postal_address}</p>
+            <div>
               <ClinicMap
                 pins={[
                   {
@@ -216,47 +172,16 @@ export default function PublicBusinessProfile() {
                 touchPan={false}
                 className="pbp-map"
               />
-            </section>
-          )}
-        </div>
-
-        {/* contact card */}
-        <aside className="pbp-card" aria-label="Contact">
-          <h2 className="pbp-card-title">Contact</h2>
-          <dl className="detail-list pbp-contact">
-            <div>
-              <dt>Phone</dt>
-              <dd className="tabular">{business.phone_number}</dd>
+              <a
+                href={`https://www.google.com/maps?q=${located.lat},${located.lon}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link"
+              >
+                Get directions
+                <span className="visually-hidden"> (opens Google Maps in a new tab)</span>
+              </a>
             </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{business.email}</dd>
-            </div>
-            <div>
-              <dt>Address</dt>
-              <dd>{business.postal_address}</dd>
-            </div>
-          </dl>
-          {business.location && (
-            // secondary link to google maps for directions
-            <a
-              href={`https://www.google.com/maps?q=${business.location.lat},${business.location.lon}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary pbp-directions"
-            >
-              Get directions
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M7 17L17 7M9 7h8v8"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className="visually-hidden"> (opens Google Maps in a new tab)</span>
-            </a>
           )}
         </aside>
       </div>

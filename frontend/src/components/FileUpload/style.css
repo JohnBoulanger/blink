@@ -1,58 +1,29 @@
 .FileUpload {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  font-size: var(--text-sm);
 }
 
-.file-upload-icon {
-  display: inline-flex;
+.file-upload-empty {
   color: var(--color-text-secondary);
-  flex-shrink: 0;
 }
 
-.file-upload-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1;
-  min-width: 0;
+.file-upload-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
 }
 
-.file-upload-title {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.file-upload-link {
-  align-self: flex-start;
-  font-size: var(--text-sm);
+.file-upload-button:hover:not(:disabled) {
   color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.file-upload-link:hover {
-  color: var(--color-ink);
-  text-decoration-thickness: 2px;
-}
-
-.file-upload-empty {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.FileUpload .file-upload-button {
-  flex-shrink: 0;
-  min-height: 36px;
-}
-
 @media (max-width: 768px) {
-  .FileUpload .file-upload-button {
+  .file-upload-button {
     min-height: 44px;
   }
 }

@@ -1,17 +1,15 @@
 .Pagination {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-3);
-  padding: var(--space-6) 0;
+  padding: var(--space-4) 0;
 }
 
 .page-indicator {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
-  min-width: 64px;
-  text-align: center;
 }
 
 @media (max-width: 768px) {

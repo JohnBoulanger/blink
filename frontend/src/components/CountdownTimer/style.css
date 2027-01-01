@@ -5,8 +5,7 @@
 }
 
 .countdown-label {
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -19,9 +18,9 @@
 .countdown-dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--color-border);
-  flex-shrink: 0;
 }
 
 .countdown-dot-left,
@@ -37,20 +36,9 @@
   animation: none;
 }
 
-.CountdownTimer-lg .countdown-dots {
-  gap: 6px;
-}
-
-.CountdownTimer-lg .countdown-dot {
-  width: 10px;
-  height: 10px;
-}
-
 .countdown-value {
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .CountdownTimer-urgent .countdown-dot-left,

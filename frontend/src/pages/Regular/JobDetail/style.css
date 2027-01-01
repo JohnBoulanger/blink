@@ -1,181 +1,82 @@
-/* shift detail: wide photo, details on the left, sticky rate card on the right */
-
-.JobDetail {
-  display: flex;
-  flex-direction: column;
-}
-
-.jd-photo {
-  aspect-ratio: 21 / 8;
-  max-height: 380px;
-}
-
-.jd-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: var(--space-16);
-  align-items: start;
-  margin-top: var(--space-8);
-}
-
-/* header */
-.jd-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-bottom: var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.jd-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
 .jd-clinic {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px var(--space-3);
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
 }
 
-.jd-clinic-link {
+.jd-clinic-photo {
+  width: 112px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+}
+
+.jd-clinic-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.jd-clinic-name {
+  font-size: var(--text-xl);
   font-weight: 600;
-  color: var(--color-ink);
+  letter-spacing: var(--tracking-heading);
+}
+
+.jd-clinic:hover .jd-clinic-name {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.jd-clinic-link:hover {
-  color: var(--color-ink);
-  text-decoration-thickness: 2px;
-}
-
-.jd-verified {
-  font-size: var(--text-sm);
+.jd-clinic-address {
   color: var(--color-text-secondary);
-}
-
-/* sections split by hairlines */
-.jd-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding-block: var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.jd-section:last-child {
-  border-bottom: 0;
-}
-
-.jd-section h2 {
-  font-family: var(--font-body);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.jd-meta {
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
-}
-
-.jd-note {
-  max-width: 65ch;
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: var(--color-ink);
-  white-space: pre-line;
 }
 
 .jd-map-frame {
   height: 260px;
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 
-/* sticky card */
-.jd-card {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--space-6));
+.jd-facts {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-tier);
-  background: var(--color-surface);
+  gap: var(--space-3);
 }
 
-.jd-rate {
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
-}
-
-.jd-rate strong {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-ink);
-}
-
-.jd-when {
+.jd-facts > div {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-control);
+  grid-template-columns: 56px minmax(0, 1fr);
 }
 
-.jd-when > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-}
-
-.jd-when > div + div {
-  border-left: 1px solid var(--color-border-strong);
-}
-
-.jd-when-time {
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
-.jd-when-day {
+.jd-facts dt,
+.jd-facts-aside {
   color: var(--color-text-secondary);
 }
 
-.jd-when-label {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-ink);
+.jd-facts dd {
+  font-weight: 500;
 }
 
-.jd-action {
-  width: 100%;
-  min-height: 48px;
-  font-size: var(--text-base);
+.jd-facts-aside {
+  margin-left: var(--space-2);
+  font-weight: 400;
 }
 
-.jd-status {
+.jd-apply {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.jd-apply .jd-action {
+  width: 100%;
+  min-height: var(--control-height);
 }
 
 .jd-hint {
   font-size: var(--text-sm);
-  line-height: 1.5;
-  text-align: center;
   color: var(--color-text-secondary);
 }
 
@@ -184,55 +85,41 @@
   color: var(--color-danger);
 }
 
-.jd-neg-link {
-  align-self: center;
-  min-height: 44px;
-  text-decoration: underline;
-}
-
-/* the phone bottom bar is hidden on wider screens */
+/* the phone bar replaces the rail's action */
 .jd-bar {
   display: none;
 }
 
-@media (max-width: 1100px) {
-  .jd-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: var(--space-10);
+@media (max-width: 900px) {
+  /* the hours and the rate come before the clinic's own words */
+  .JobDetail .split-rail {
+    order: -1;
+    border-top: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .JobDetail .split-rail-inner {
+    padding-block: var(--space-4);
   }
 }
 
 @media (max-width: 768px) {
-  .jd-photo {
-    aspect-ratio: 4 / 3;
-    margin-inline: calc(var(--container-gutter) * -1);
-    border-radius: 0;
-  }
-
-  .jd-layout {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: var(--space-6);
-  }
-
-  .jd-card {
+  .jd-apply {
     display: none;
   }
 
-  .jd-has-bar {
-    padding-bottom: 96px;
+  .JobDetail .split-main {
+    padding-bottom: 120px;
   }
 
   .jd-bar {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     z-index: 90;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding: var(--space-3) var(--container-gutter)
-      calc(var(--space-3) + env(safe-area-inset-bottom));
+    padding: var(--space-3) var(--page-gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--color-border);
     background: var(--color-surface);
   }
@@ -245,39 +132,11 @@
   }
 
   .jd-bar-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
     min-width: 0;
-  }
-
-  .jd-bar-rate {
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-  }
-
-  .jd-bar-rate strong {
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--color-ink);
   }
 
   .jd-bar-when {
     font-size: var(--text-sm);
-    color: var(--color-ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .jd-bar .jd-action {
-    width: auto;
-    flex-shrink: 0;
-    padding-inline: 20px;
-  }
-
-  .jd-bar .jd-neg-link {
-    align-self: flex-start;
-    padding-inline: 0;
+    color: var(--color-text-secondary);
   }
 }

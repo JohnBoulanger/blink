@@ -428,7 +428,7 @@ export default function MapCanvas({
             <div className="map-card-body">
               <p className="map-card-title">{openPin.card.businessName}</p>
               {openPin.card.lines.map((line) => (
-                <p key={line} className="map-card-meta tabular">
+                <p key={line} className="map-card-meta">
                   {line}
                 </p>
               ))}

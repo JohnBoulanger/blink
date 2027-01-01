@@ -1,0 +1,73 @@
+.AccountMenu {
+  position: relative;
+}
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.account-trigger:hover,
+.account-trigger[aria-expanded="true"] {
+  background: var(--color-surface-muted);
+}
+
+.account-name {
+  flex: 1;
+  min-width: 0;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.account-menu-list {
+  position: absolute;
+  z-index: 200;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-tier);
+}
+
+.AccountMenu-down .account-menu-list {
+  top: calc(100% + 6px);
+  right: 0;
+}
+
+.AccountMenu-up .account-menu-list {
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+}
+
+.account-role {
+  padding: 6px 8px;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.account-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.account-item:hover {
+  background: var(--color-surface-subtle);
+}

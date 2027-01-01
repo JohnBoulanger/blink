@@ -2,13 +2,13 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import api from "../../../utils/api";
 import useDebounce from "../../../hooks/useDebounce";
+import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import StatusBadge from "../../../components/StatusBadge";
-import SearchPill from "../../../components/SearchPill";
+import SearchField from "../../../components/SearchField";
 import ErrorBanner from "../../../components/ErrorBanner";
-import Illustration from "../../../components/Illustration";
-import EyeChart from "../../../components/EyeChart";
+import { formatDate } from "../../../utils/format";
 import { QUAL_STATUS, getStatus } from "../../../utils/status";
 import "./style.css";
 
@@ -47,11 +47,6 @@ const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "created", label: "Not submitted" },
 ];
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
 const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
@@ -85,7 +80,7 @@ export default function AdminQualifications() {
   const [actionNote, setActionNote] = useState("");
   const [actionPending, setActionPending] = useState(false);
 
-  const limit = 10;
+  const limit = 20;
   const debouncedKeyword = useDebounce(keyword, 300);
   const backendUrl = import.meta.env.VITE_BACKEND_URL || "";
 
@@ -191,69 +186,38 @@ export default function AdminQualifications() {
         </p>
       ) : null;
     }
-    const status = getStatus(QUAL_STATUS, detail.status);
     const canReview = adminActions(detail.status).length > 0;
     return (
       <div className="aq-review">
-        <div className="aq-review-info">
-          <div className="aq-doc">
-            <span className="aq-doc-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M14 3v5h5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span className="aq-doc-text">
-              <span className="aq-doc-title">Credential document</span>
-              {detail.document ? (
-                <a
-                  href={`${backendUrl}${detail.document}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="aq-doc-link"
-                >
-                  Open document (PDF)
-                </a>
-              ) : (
-                <span className="aq-doc-empty">No document uploaded</span>
-              )}
-            </span>
-          </div>
-
+        <div>
           <dl className="detail-list">
             <div>
-              <dt>Professional</dt>
+              <dt>Document</dt>
               <dd>
-                {detail.user.first_name} {detail.user.last_name}
-                <span className="aq-sub">{detail.user.email}</span>
+                {detail.document ? (
+                  <a
+                    href={`${backendUrl}${detail.document}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open PDF
+                  </a>
+                ) : (
+                  "None uploaded"
+                )}
               </dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{detail.user.email}</dd>
             </div>
             <div>
               <dt>Position</dt>
-              <dd>
-                {detail.position_type.name}
-                <span className="aq-sub">{detail.position_type.description}</span>
-              </dd>
+              <dd>{detail.position_type.description}</dd>
             </div>
             <div>
-              <dt>Status</dt>
-              <dd>
-                <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-              </dd>
-            </div>
-            <div>
-              <dt>Last updated</dt>
-              <dd className="tabular">{dateTimeFormat.format(new Date(detail.updatedAt))}</dd>
+              <dt>Updated</dt>
+              <dd>{dateTimeFormat.format(new Date(detail.updatedAt))}</dd>
             </div>
             {detail.note && (
               <div>
@@ -263,8 +227,8 @@ export default function AdminQualifications() {
             )}
             {detail.user.biography && (
               <div>
-                <dt>Biography</dt>
-                <dd className="aq-bio">{detail.user.biography}</dd>
+                <dt>About</dt>
+                <dd>{detail.user.biography}</dd>
               </div>
             )}
           </dl>
@@ -280,7 +244,7 @@ export default function AdminQualifications() {
             )}
             <div className="form-field">
               <label htmlFor={`aq-note-${detail.id}`}>
-                Note to the professional <span className="aq-optional">(optional)</span>
+                Note to the professional <span className="label-optional">(optional)</span>
               </label>
               <textarea
                 id={`aq-note-${detail.id}`}
@@ -292,14 +256,6 @@ export default function AdminQualifications() {
             <div className="aq-decision-btns">
               <button
                 type="button"
-                className="btn-secondary"
-                disabled={actionPending}
-                onClick={() => handleAction(detail.id, "rejected")}
-              >
-                Reject
-              </button>
-              <button
-                type="button"
                 className="btn-primary"
                 disabled={actionPending}
                 onClick={() => handleAction(detail.id, "approved")}
@@ -307,13 +263,21 @@ export default function AdminQualifications() {
                 {actionPending && <span className="btn-spinner" aria-hidden="true" />}
                 Approve
               </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={actionPending}
+                onClick={() => handleAction(detail.id, "rejected")}
+              >
+                Reject
+              </button>
             </div>
           </div>
         ) : (
           <p className="aq-decided">
             {detail.status === "created"
-              ? "The professional has not submitted this request yet."
-              : "This request has been reviewed. A new review opens when the professional resubmits."}
+              ? "Not submitted yet."
+              : "Already reviewed. It comes back here if they resubmit."}
           </p>
         )}
       </div>
@@ -321,25 +285,15 @@ export default function AdminQualifications() {
   }
 
   return (
-    <div className="AdminQualifications page-enter">
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Credential review</h1>
-          <p className="page-subtitle" aria-live="polite">
-            {loading
-              ? "Loading requests…"
-              : `${count} qualification request${count !== 1 ? "s" : ""}`}
-          </p>
-        </div>
-        <EyeChart variant="badge" className="aq-chart" />
-      </header>
+    <div className="AdminQualifications">
+      <PageHeader title="Qualifications" meta={loading ? "" : count} />
 
-      <div className="aq-controls">
-        <SearchPill
+      <div className="filter-bar">
+        <SearchField
           value={keyword}
           onChange={setKeyword}
           label="Search qualifications"
-          placeholder="Search by name or email"
+          placeholder="Name or email"
         />
         <div className="aq-status-filters" role="group" aria-label="Filter by status">
           {STATUS_FILTERS.map((f) => (
@@ -362,9 +316,8 @@ export default function AdminQualifications() {
         <LoadingSpinner />
       ) : quals.length === 0 ? (
         <div className="empty-state">
-          <Illustration name="phoropter" size={104} className="empty-illustration" />
           <p className="empty-state-title">No requests match these filters</p>
-          <p>When a professional submits a credential, it appears here for review.</p>
+          <p>Credentials show up here when someone submits one.</p>
         </div>
       ) : (
         <>
@@ -397,12 +350,12 @@ export default function AdminQualifications() {
                           <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
                         </td>
                         <td className="cell-secondary" data-label="Updated">
-                          {dateFormat.format(new Date(q.updatedAt))}
+                          {formatDate(q.updatedAt)}
                         </td>
                         <td className="cell-actions">
                           <button
                             type="button"
-                            className="btn-secondary btn-sm aq-toggle"
+                            className="text-link"
                             onClick={() => toggleExpand(q.id)}
                             aria-expanded={open}
                             aria-controls={open ? panelId : undefined}

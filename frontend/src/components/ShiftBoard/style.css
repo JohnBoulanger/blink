@@ -1,0 +1,160 @@
+/* rows reach --board-gutter past their text, so a page can run them edge to edge */
+.ShiftBoard {
+  --board-gutter: 0px;
+  --board-columns: 116px 120px minmax(0, 1fr) auto;
+  container-type: inline-size;
+}
+
+/* the day stays in view while its shifts scroll past */
+.board-day-head {
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--board-columns);
+  align-items: baseline;
+  column-gap: var(--space-5);
+  padding: 10px var(--board-gutter) 8px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* the ends of the bars below */
+.board-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.board-day-count {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.board-rows {
+  list-style: none;
+}
+
+.board-rows > li + li {
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.board-day + .board-day .board-day-head {
+  border-top: 1px solid var(--color-border);
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: var(--board-columns);
+  align-items: center;
+  column-gap: var(--space-5);
+  min-height: 52px;
+  padding: 8px var(--board-gutter);
+  color: var(--color-ink);
+}
+
+.board-row:hover,
+.board-row.active {
+  color: var(--color-ink);
+  background: var(--color-surface-subtle);
+}
+
+.board-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.board-time {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.board-track {
+  position: relative;
+  height: 6px;
+  background: var(--color-surface-muted);
+}
+
+.board-bar {
+  position: absolute;
+  inset-block: 0;
+  background: #8b8e94;
+}
+
+.board-row:hover .board-bar,
+.board-row.active .board-bar {
+  background: var(--color-brand);
+}
+
+.board-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.board-role {
+  font-weight: 500;
+}
+
+.board-clinic {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.board-rate {
+  white-space: nowrap;
+}
+
+.board-rate-unit {
+  margin-left: 2px;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.board-row-skeleton {
+  border-bottom: 1px solid var(--color-border-soft);
+  background: none;
+}
+
+@container (max-width: 560px) {
+  .board-day-head {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .board-scale {
+    display: none;
+  }
+
+  .board-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+    padding-block: 10px;
+  }
+
+  .board-track {
+    display: none;
+  }
+
+  .board-what {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .board-rate {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .board-time {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    color: var(--color-text-secondary);
+  }
+}

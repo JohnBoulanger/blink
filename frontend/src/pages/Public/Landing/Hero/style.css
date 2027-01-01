@@ -1,90 +1,38 @@
-.Hero {
-  --lid-progress: 0;
-  /* depth of the curved lower edge, open and closed */
-  --lid-curve: 220px;
-  --lid-flat: 24px;
-  position: relative;
-  isolation: isolate;
-  padding-block: var(--space-16) var(--space-12);
-}
-
-/* the eyelid: a pale band, wider than the viewport, that always covers the hero content */
-.hero-lid {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: -20%;
-  width: 140%;
-  height: 100%;
-  background: var(--color-brand-band);
-  border-radius: 0 0 50% 50% / 0 0 var(--lid-curve) var(--lid-curve);
-}
-
 .hero-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-6);
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-10) var(--space-20);
+  align-items: start;
+  padding-block: var(--space-16);
 }
 
-/* the headline sits 40px above the search (32px on phones) */
 .Hero h1 {
-  max-width: 20em;
-  margin-bottom: var(--space-4);
-  font-size: clamp(2.375rem, 1.2rem + 3.6vw, var(--text-display));
-  font-weight: 700;
-  line-height: 1.04;
+  max-width: 15em;
+  font-size: var(--text-display);
   letter-spacing: var(--tracking-display);
+  line-height: 1.12;
 }
 
-.hero-line {
-  display: block;
+.hero-copy p {
+  max-width: 46ch;
+  margin-top: var(--space-5);
+  font-size: var(--text-xl);
+  color: var(--color-text-secondary);
 }
 
-/* scroll flattens the curved edge like a lid closing; the band keeps its size */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .hero-lid {
-      animation: hero-lid-close linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 300px;
-    }
-  }
-
-  .Hero[data-lid="js"] .hero-lid {
-    --lid-depth: calc(
-      var(--lid-curve) - var(--lid-progress) * (var(--lid-curve) - var(--lid-flat))
-    );
-    border-radius: 0 0 50% 50% / 0 0 var(--lid-depth) var(--lid-depth);
+@media (max-width: 900px) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-10) var(--space-12);
   }
 }
 
-@keyframes hero-lid-close {
-  to {
-    border-radius: 0 0 50% 50% / 0 0 var(--lid-flat) var(--lid-flat);
-  }
-}
-
-@media (max-width: 768px) {
-  .Hero {
-    --lid-curve: 96px;
-    --lid-flat: 12px;
-    padding-block: var(--space-10) var(--space-10);
-  }
-
-  .hero-lid {
-    left: -40%;
-    width: 180%;
-  }
-
-  .hero-line {
-    display: inline;
-  }
-
+@media (max-width: 560px) {
   .Hero h1 {
-    max-width: 12em;
-    margin-bottom: var(--space-2);
-    letter-spacing: -0.03em;
+    font-size: var(--text-4xl);
+  }
+
+  .hero-copy p {
+    font-size: 1rem;
   }
 }

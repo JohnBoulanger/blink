@@ -2,10 +2,11 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import api from "../../../utils/api";
 import useDebounce from "../../../hooks/useDebounce";
+import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import StatusBadge from "../../../components/StatusBadge";
-import SearchPill from "../../../components/SearchPill";
+import SearchField from "../../../components/SearchField";
 import ErrorBanner from "../../../components/ErrorBanner";
 import Select from "../../../components/Select";
 import "./style.css";
@@ -53,7 +54,7 @@ export default function AdminPositionTypes() {
   const [createPending, setCreatePending] = useState(false);
   const [createError, setCreateError] = useState("");
 
-  const limit = 10;
+  const limit = 20;
   const debouncedKeyword = useDebounce(keyword, 300);
 
   // track previous filter values to detect changes and reset page atomically
@@ -193,28 +194,25 @@ export default function AdminPositionTypes() {
   const totalPages = Math.ceil(count / limit);
 
   return (
-    <div className="AdminPositionTypes page-enter">
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Positions</h1>
-          <p className="page-subtitle" aria-live="polite">
-            {loading ? "Loading positions…" : `${count} position type${count !== 1 ? "s" : ""}`}
-          </p>
-        </div>
-        <button
-          type="button"
-          className={showCreate ? "btn-secondary" : "btn-primary"}
-          onClick={() => setShowCreate((v) => !v)}
-          aria-expanded={showCreate}
-        >
-          {showCreate ? "Cancel" : "New position"}
-        </button>
-      </header>
+    <div className="AdminPositionTypes">
+      <PageHeader
+        title="Positions"
+        meta={loading ? "" : count}
+        actions={
+          <button
+            type="button"
+            className={showCreate ? "btn-secondary" : "btn-primary"}
+            onClick={() => setShowCreate((v) => !v)}
+            aria-expanded={showCreate}
+          >
+            {showCreate ? "Cancel" : "Add position"}
+          </button>
+        }
+      />
 
       {/* create form */}
       {showCreate && (
-        <form className="apt-create" onSubmit={handleCreate} aria-labelledby="apt-create-title">
-          <h2 id="apt-create-title">New position type</h2>
+        <form className="apt-create" onSubmit={handleCreate} aria-label="Add position">
           {createError && (
             <p className="error-message" role="alert">
               {createError}
@@ -231,7 +229,7 @@ export default function AdminPositionTypes() {
                 required
               />
             </div>
-            <div className="form-field apt-create-wide">
+            <div className="form-field">
               <label htmlFor="apt-create-desc">Description</label>
               <textarea
                 id="apt-create-desc"
@@ -252,33 +250,33 @@ export default function AdminPositionTypes() {
               Hidden from professionals
             </label>
             <button type="submit" className="btn-primary" disabled={createPending}>
-              {createPending ? "Creating…" : "Create position"}
+              {createPending ? "Adding…" : "Add"}
             </button>
           </div>
         </form>
       )}
 
       <div className="filter-bar" role="group" aria-label="Filter and sort positions">
-        <SearchPill
+        <SearchField
           value={keyword}
           onChange={setKeyword}
           label="Search position types"
-          placeholder="Search name or description"
+          placeholder="Name or description"
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Filter by visibility"
           value={hiddenFilter}
           onChange={setHiddenFilter}
           active={hiddenFilter !== ""}
           options={[
-            { value: "", label: "Any visibility" },
+            { value: "", label: "Visible and hidden" },
             { value: "false", label: "Visible" },
             { value: "true", label: "Hidden" },
           ]}
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Sort order"
           value={sortOrder}
           onChange={setSortOrder}
@@ -295,7 +293,7 @@ export default function AdminPositionTypes() {
         <LoadingSpinner />
       ) : posTypes.length === 0 ? (
         <div className="empty-state">
-          <p className="empty-state-title">No position types found</p>
+          <p className="empty-state-title">No positions found</p>
           <p>Try a shorter search, or add a new position.</p>
         </div>
       ) : (
@@ -339,7 +337,7 @@ export default function AdminPositionTypes() {
                                   }
                                 />
                               </div>
-                              <div className="form-field apt-create-wide">
+                              <div className="form-field">
                                 <label htmlFor={`apt-edit-desc-${pt.id}`}>Description</label>
                                 <textarea
                                   id={`apt-edit-desc-${pt.id}`}
@@ -365,18 +363,18 @@ export default function AdminPositionTypes() {
                               <div className="apt-edit-btns">
                                 <button
                                   type="button"
-                                  className="btn-secondary"
-                                  onClick={cancelEdit}
-                                >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="button"
                                   className="btn-primary"
                                   disabled={editPending}
                                   onClick={() => saveEdit(pt.id)}
                                 >
                                   {editPending ? "Saving…" : "Save"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-secondary"
+                                  onClick={cancelEdit}
+                                >
+                                  Cancel
                                 </button>
                               </div>
                             </div>
@@ -386,15 +384,15 @@ export default function AdminPositionTypes() {
                     ) : (
                       /* normal display row */
                       <tr>
-                        <td className="cell-primary apt-name-cell">
+                        <td className="cell-primary">
                           {pt.name}
-                          <span className="cell-sub apt-desc">{pt.description}</span>
+                          <span className="cell-sub">{pt.description}</span>
                         </td>
                         <td data-label="Visibility">
                           {pt.hidden ? (
                             <StatusBadge tone="ended">Hidden</StatusBadge>
                           ) : (
-                            <StatusBadge tone="success">Visible</StatusBadge>
+                            <StatusBadge tone="plain">Visible</StatusBadge>
                           )}
                         </td>
                         <td className="cell-num" data-label="Qualified">
@@ -424,7 +422,7 @@ export default function AdminPositionTypes() {
                             <span className="cell-actions-inner">
                               <button
                                 type="button"
-                                className="btn-secondary btn-sm"
+                                className="text-link"
                                 onClick={() => startEdit(pt)}
                                 aria-label={`Edit ${pt.name}`}
                               >
@@ -432,7 +430,7 @@ export default function AdminPositionTypes() {
                               </button>
                               <button
                                 type="button"
-                                className="btn-ghost btn-sm"
+                                className="text-link"
                                 onClick={() => setConfirmDeleteId(pt.id)}
                                 aria-label={`Delete ${pt.name}`}
                               >

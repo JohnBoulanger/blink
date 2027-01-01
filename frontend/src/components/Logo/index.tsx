@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import "./style.css";
 
-export type LogoBlink = "loop" | "once" | "off";
+export type LogoBlink = "hover" | "once" | "off";
 
 interface LogoProps {
-  // loop: blinks every few seconds; once: one blink per blinkKey change; off: still
+  // hover: one blink when the pointer arrives; once: one blink per blinkKey change; off: still
   blink?: LogoBlink;
   // change this number to replay a single blink when blink is "once"
   blinkKey?: number;
@@ -24,20 +24,21 @@ const LID_OPEN = "M6 36 Q32 4 58 36";
 const LID_CLOSED = "M6 31 Q32 54 58 31";
 // close 160ms, hold 80ms, open 200ms
 const BLINK_MS = 440;
-const LOOP_MS = 4500;
 const ONCE_DELAY_MS = 150;
 
 function Mark({ size, blink, blinkKey }: { size: number; blink: LogoBlink; blinkKey: number }) {
   const lidAnim = useRef<SVGAnimateElement>(null);
+  const markRef = useRef<SVGSVGElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     if (reducedMotion || blink === "off") return;
     // smil restarts on beginElement in chrome, firefox and safari
     const play = () => lidAnim.current?.beginElement();
-    if (blink === "loop") {
-      const id = window.setInterval(play, LOOP_MS);
-      return () => window.clearInterval(id);
+    if (blink === "hover") {
+      const logo = markRef.current?.parentElement;
+      logo?.addEventListener("pointerenter", play);
+      return () => logo?.removeEventListener("pointerenter", play);
     }
     if (blinkKey > 0) {
       const id = window.setTimeout(play, ONCE_DELAY_MS);
@@ -47,6 +48,7 @@ function Mark({ size, blink, blinkKey }: { size: number; blink: LogoBlink; blink
 
   return (
     <svg
+      ref={markRef}
       className="Logo-mark"
       width={size}
       height={size}
@@ -82,7 +84,7 @@ function Mark({ size, blink, blinkKey }: { size: number; blink: LogoBlink; blink
 }
 
 export default function Logo({
-  blink = "loop",
+  blink = "hover",
   blinkKey = 0,
   size = 30,
   wordmark = true,

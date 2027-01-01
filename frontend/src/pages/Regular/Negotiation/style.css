@@ -1,93 +1,27 @@
-/* negotiation room: chat on the left, the deal card on the right */
-
-.Negotiation {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.neg-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.neg-subtitle {
-  font-size: var(--text-base);
-  color: var(--color-text-secondary);
-}
-
+/* the room fills the page column: the chat, then the shift and the decision */
 .neg-room {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-8);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  height: calc(100vh - var(--topbar-height));
+  margin-inline: calc(var(--page-gutter) * -1);
+  margin-bottom: calc(var(--space-12) * -1);
 }
 
-/* chat */
 .neg-chat {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-
-.neg-chat-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--color-border-soft);
-}
-
-.neg-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: #ffffff;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.neg-chat-who {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.neg-chat-who strong {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-ink);
+  min-height: 0;
 }
 
 .neg-messages {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  height: clamp(320px, calc(100vh - 380px), 560px);
-  padding: var(--space-5);
+  flex: 1;
+  padding: var(--space-6) var(--page-gutter);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.neg-system {
-  align-self: center;
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-}
-
 .neg-no-messages {
-  margin: auto;
-  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -98,15 +32,11 @@
   gap: var(--space-4);
 }
 
-.neg-message-list:empty {
-  display: none;
-}
-
 .neg-message {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-width: 80%;
+  gap: 2px;
+  max-width: min(80%, 56ch);
 }
 
 .neg-message.theirs {
@@ -119,23 +49,18 @@
 }
 
 .msg-text {
-  padding: 10px 14px;
+  padding: 7px 11px;
   border-radius: var(--radius-bubble);
-  font-size: var(--text-sm);
-  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .theirs .msg-text {
   background: var(--color-surface-muted);
-  color: var(--color-ink);
-  border-bottom-left-radius: 4px;
 }
 
 .mine .msg-text {
   background: var(--color-ink);
   color: #ffffff;
-  border-bottom-right-radius: 4px;
 }
 
 .msg-time {
@@ -143,96 +68,47 @@
   color: var(--color-text-secondary);
 }
 
-/* composer: a pill input with a round send button */
 .neg-composer {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-border-soft);
+  padding: var(--space-3) var(--page-gutter);
+  border-top: 1px solid var(--color-border);
 }
 
 .neg-composer input {
   flex: 1;
   min-width: 0;
-  border-radius: var(--radius-full);
-  padding-inline: 18px;
 }
 
 .neg-send {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.neg-send:hover:not(:disabled) {
-  background: #000000;
-}
-
-.neg-send:disabled {
-  background: var(--color-surface-muted);
-  color: var(--color-text-secondary);
+  min-height: var(--control-height);
 }
 
 .neg-composer-closed {
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--color-border-soft);
-  font-size: var(--text-sm);
+  padding: var(--space-4) var(--page-gutter);
+  border-top: 1px solid var(--color-border);
   color: var(--color-text-secondary);
 }
 
-/* deal card */
 .neg-deal {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--space-6));
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-5);
+  border-left: 1px solid var(--color-border);
+  overflow-y: auto;
 }
 
-.neg-deal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.neg-rate {
-  font-size: var(--text-lg);
-  color: var(--color-ink);
-}
-
-.neg-rate strong {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.neg-when {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.neg-timer {
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+.neg-role {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-base);
 }
 
 .neg-parties {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .neg-party {
@@ -244,48 +120,32 @@
 
 .neg-party dt {
   min-width: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .neg-you {
-  font-weight: 400;
   color: var(--color-text-secondary);
-}
-
-.neg-actions-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-soft);
 }
 
 .neg-actions {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: var(--space-3);
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
 }
 
-.neg-actions .btn-primary,
-.neg-actions .btn-secondary {
-  min-height: 48px;
-  font-size: var(--text-base);
+.neg-actions button {
+  min-height: var(--control-height);
 }
 
 .neg-error {
+  margin-bottom: var(--space-2);
   font-size: var(--text-sm);
   color: var(--color-danger);
 }
 
 .neg-waiting {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-soft);
-  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -294,9 +154,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-4);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-soft);
-  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -307,74 +164,28 @@
 }
 
 .neg-result-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-ink);
-}
-
-.neg-result-link {
-  min-height: 44px;
-}
-
-/* empty */
-.neg-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-16) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.neg-empty p {
-  max-width: 48ch;
-}
-
-.neg-empty-title {
-  font-size: var(--text-base);
   font-weight: 600;
   color: var(--color-ink);
 }
 
-.neg-empty .btn-secondary {
-  margin-top: var(--space-3);
-  min-height: 44px;
-}
-
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .neg-room {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
+    height: auto;
   }
 
   /* the decision comes first on narrow screens */
   .neg-deal {
-    position: static;
     order: -1;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--page-gutter) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    border-left: 0;
   }
-}
 
-@media (max-width: 560px) {
   .neg-messages {
-    height: clamp(280px, 55vh, 480px);
-    padding: var(--space-4);
-  }
-
-  .neg-message {
-    max-width: 88%;
-  }
-
-  .neg-deal {
-    padding: var(--space-5);
-  }
-
-  .neg-composer {
-    padding: var(--space-3);
+    flex: none;
+    height: clamp(260px, 50vh, 480px);
+    padding-block: var(--space-4);
   }
 }

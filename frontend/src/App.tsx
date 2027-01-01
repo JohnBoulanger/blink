@@ -96,10 +96,7 @@ function App() {
                   path="/business/jobs/:jobId/candidates/:userId"
                   element={<BusinessCandidateDetail />}
                 />
-                <Route
-                  path="/business/jobs/:jobId/interests"
-                  element={<BusinessJobInterests />}
-                />
+                <Route path="/business/jobs/:jobId/interests" element={<BusinessJobInterests />} />
                 <Route path="/business/profile" element={<BusinessProfile />} />
                 <Route path="/business/profile/edit" element={<BusinessProfileEdit />} />
                 <Route path="/business/negotiations/me" element={<Negotiation />} />

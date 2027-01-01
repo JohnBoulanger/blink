@@ -1,6 +1,6 @@
 /* global theme: tokens, reset, base elements and shared primitives */
 
-/* eye-chart lettering, used only for the 404, zero-result charts, the admin badge and the footer */
+/* eye-chart lettering, used only on the 404 page and for searches with no results */
 @font-face {
   font-family: "Optician Sans";
   src: url("./assets/fonts/OpticianSans.woff") format("woff");
@@ -9,57 +9,44 @@
 
 :root {
   /* palette */
-  --color-ink: #222222;
+  --color-ink: #1c1d1f;
   --color-brand: #3451d1;
-  --color-brand-hover: #2b45bd;
-  --color-brand-deep: #1f2f86;
   --color-brand-tint: #eaefff;
-  --color-brand-band: #eaefff;
-  --color-sky: #9db8ff;
-  --color-brand-border: var(--color-sky);
 
   /* neutrals */
   --color-text: var(--color-ink);
   --color-text-body: var(--color-ink);
-  --color-text-secondary: #6a6a6a;
-  --color-text-muted: #6a6a6a;
-  --color-border: #dddddd;
-  --color-border-soft: #ebebeb;
-  --color-border-strong: #b0b0b0;
+  --color-text-secondary: #63666b;
+  --color-text-muted: #63666b;
+  --color-border: #e1e2e4;
+  --color-border-soft: #ecedee;
+  --color-border-strong: #b3b5b9;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f7f7f7;
-  --color-surface-muted: #f2f2f2;
-  --color-dot-ended: #c1c1c1;
+  --color-surface-subtle: #f6f6f5;
+  --color-surface-muted: #efefed;
+  --color-dot-ended: #a5a7ab;
+  --color-dot-success: #2f8f5b;
 
   /* primary action */
-  --color-primary: var(--color-brand);
-  --color-primary-hover: var(--color-brand-hover);
+  --color-primary: var(--color-ink);
+  --color-primary-hover: #000000;
   --color-on-primary: #ffffff;
 
-  /* the single accent: primary actions, selected and live states */
-  --color-accent: var(--color-brand);
-  --color-accent-hover: var(--color-brand-hover);
-  --color-accent-strong: var(--color-brand-deep);
-  --color-accent-subtle: var(--color-brand-tint);
-  --color-accent-border: var(--color-brand-border);
   --color-focus: var(--color-ink);
 
   /* feedback: form errors and the final-minutes warning only */
-  --color-success: var(--color-brand-deep);
-  --color-success-subtle: var(--color-brand-tint);
-  --color-success-border: var(--color-brand-border);
+  --color-success: #1f6b45;
+  --color-success-subtle: #f0f7f3;
+  --color-success-border: #cfe4d8;
   --color-warning: #8a5300;
-  --color-warning-subtle: #fff6e5;
-  --color-warning-border: #f3d9a4;
   --color-danger: #c13515;
-  --color-danger-hover: #a12c11;
   --color-danger-subtle: #fff4f1;
   --color-danger-border: #f5c7bb;
 
   /* radii */
-  --radius-control: 8px;
-  --radius-card: 14px;
-  --radius-bubble: 16px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-bubble: 10px;
   --radius-full: 999px;
 
   /* spacing (4px base) */
@@ -74,56 +61,43 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-20: 80px;
-  --space-24: 96px;
 
   /* type scale */
   --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 0.9375rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 2rem;
-  --text-4xl: 2.5rem;
-  --text-display: 4rem;
-  --tracking-display: -0.035em;
-  --tracking-heading: -0.02em;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-base: 0.875rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 2rem;
+  --text-display: 2.5rem;
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.01em;
 
-  /* the one shadow tier: search bar, hovered cards and menus */
-  --shadow-tier:
-    rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0, rgba(0, 0, 0, 0.1) 0 4px 8px 0;
+  /* the one shadow: menus, open lists and map markers, never page surfaces */
+  --shadow-tier: 0 0 0 1px rgba(28, 29, 31, 0.08), 0 4px 16px rgba(28, 29, 31, 0.1);
 
   /* control sizes */
-  --control-height: 44px;
-  --button-height: 40px;
+  --control-height: 36px;
+  --button-height: 32px;
 
   /* layout */
-  --container-max: 1280px;
-  --container-gutter: 40px;
-  --topbar-height: 72px;
+  --container-max: 1200px;
+  --container-gutter: 32px;
+  --topbar-height: 56px;
 
   /* typography */
-  --font-body: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display:
-    "Schibsted Grotesk Variable", "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
   --font-chart: "Optician Sans", var(--font-display);
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* legacy names, mapped onto the system so existing pages keep working */
-  --text-muted: var(--color-text-muted);
-  --border: var(--color-border);
-  --border-light: var(--color-border-soft);
-  --accent-hover: var(--color-accent-hover);
-  --accent-subtle: var(--color-accent-subtle);
-  --success-bg: var(--color-success-subtle);
 
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
-  font-feature-settings: "cv11";
   color: var(--color-text-body);
   background: var(--color-surface);
   color-scheme: light;
@@ -157,7 +131,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--color-surface);
-  overflow-x: hidden;
+  font-size: var(--text-base);
+  overflow-x: clip;
 }
 
 #root {
@@ -197,23 +172,16 @@ h4 {
 }
 
 h1,
-h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: var(--tracking-heading);
-}
-
+h2,
 h3,
 h4 {
-  font-family: var(--font-body);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-heading);
 }
 
 h1 {
   font-size: var(--text-3xl);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
 h2 {
@@ -277,7 +245,7 @@ textarea {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  padding: 10px 14px;
+  padding: 7px 10px;
   min-height: var(--control-height);
   width: 100%;
   outline: none;
@@ -359,12 +327,7 @@ button {
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.1s ease;
-}
-
-button:active:not(:disabled) {
-  transform: scale(0.98);
+    color 0.15s ease;
 }
 
 button:disabled {
@@ -380,12 +343,12 @@ button:disabled {
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--button-height);
-  padding: 8px 18px;
+  padding: 5px 12px;
   border-radius: var(--radius-control);
   border: 1px solid transparent;
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   text-decoration: none;
   white-space: nowrap;
@@ -406,7 +369,7 @@ button:disabled {
 
 .btn-secondary {
   background: var(--color-surface);
-  border-color: var(--color-ink);
+  border-color: var(--color-border);
   color: var(--color-ink);
 }
 
@@ -418,7 +381,7 @@ button:disabled {
 /* destructive actions stay neutral and are confirmed in context */
 .btn-danger {
   background: var(--color-surface);
-  border-color: var(--color-ink);
+  border-color: var(--color-border);
   color: var(--color-ink);
 }
 
@@ -448,15 +411,32 @@ button:disabled {
 }
 
 .btn-sm {
-  min-height: 32px;
-  padding: 5px 12px;
+  min-height: 28px;
+  padding: 3px 10px;
   font-size: var(--text-sm);
 }
 
-.btn-lg {
-  min-height: 48px;
-  padding: 12px 24px;
-  font-size: var(--text-base);
+/* a quiet action: a text button or link in a row, a heading or a sentence */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.text-link:hover:not(:disabled) {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+.text-link:disabled {
+  opacity: 0.45;
 }
 
 /* inline spinner for buttons in a loading state */
@@ -470,44 +450,30 @@ button:disabled {
   flex-shrink: 0;
 }
 
-/* chips: full pills for filters and toggles */
+/* chips: small toggles for filters */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--color-ink);
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
 .chip:hover {
-  border-color: var(--color-ink);
+  color: var(--color-ink);
 }
 
 .chip.active,
 .chip[aria-pressed="true"] {
-  background: var(--color-brand-tint);
-  border-color: var(--color-brand);
-  color: var(--color-brand-deep);
-}
-
-/* cards and panels */
-.card,
-.panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  padding: var(--space-6);
-}
-
-.card-elevated {
-  box-shadow: var(--shadow-tier);
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
 }
 
 /* tables: hairline rows, a sticky header, stacked rows on phones */
@@ -519,7 +485,6 @@ button:disabled {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 /* an inset shadow draws the header rule, since collapsed borders do not stick */
@@ -527,18 +492,19 @@ button:disabled {
   position: sticky;
   top: var(--topbar-height);
   z-index: 2;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: var(--color-surface);
   box-shadow: inset 0 -1px 0 var(--color-border);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 400;
   text-align: left;
   color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
 .table td {
-  padding: 12px;
+  height: 44px;
+  padding: 6px 12px;
   border-bottom: 1px solid var(--color-border-soft);
   vertical-align: middle;
   color: var(--color-ink);
@@ -568,7 +534,7 @@ button:disabled {
 }
 
 .table .cell-primary {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .cell-sub {
@@ -596,6 +562,15 @@ button:disabled {
 
 /* phones: each row becomes a block of label and value lines */
 @media (max-width: 768px) {
+  .table td,
+  .table th {
+    padding-inline: 6px;
+  }
+
+  .table th:last-child {
+    text-align: right;
+  }
+
   .table-stack thead {
     position: absolute;
     width: 1px;
@@ -628,7 +603,8 @@ button:disabled {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    min-height: 28px;
+    height: auto;
+    min-height: 26px;
     padding: 2px 0;
     border: 0;
     text-align: right;
@@ -650,9 +626,12 @@ button:disabled {
     text-align: left;
   }
 
+  .table-stack td:empty {
+    display: none;
+  }
+
   .table-stack td.cell-actions {
     justify-content: flex-start;
-    margin-top: var(--space-2);
   }
 
   .table-stack .cell-actions-inner {
@@ -667,10 +646,9 @@ button:disabled {
 
 /* messages */
 .error-message,
-.success-message,
-.warning-message {
+.success-message {
   border-radius: var(--radius-control);
-  padding: 12px 16px;
+  padding: 8px 12px;
   font-size: var(--text-sm);
   margin-bottom: var(--space-4);
   border: 1px solid;
@@ -683,15 +661,9 @@ button:disabled {
 }
 
 .success-message {
-  color: var(--color-brand-deep);
-  background: var(--color-brand-tint);
-  border-color: var(--color-accent-border);
-}
-
-.warning-message {
-  color: var(--color-warning);
-  background: var(--color-warning-subtle);
-  border-color: var(--color-warning-border);
+  color: var(--color-success);
+  background: var(--color-success-subtle);
+  border-color: var(--color-success-border);
 }
 
 /* the live dot pulse, used by StatusBadge and the sidebar */
@@ -711,11 +683,10 @@ button:disabled {
   align-items: center;
   align-self: flex-start;
   gap: 4px;
-  min-height: 44px;
+  min-height: 28px;
   margin-bottom: var(--space-3);
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink);
+  color: var(--color-text-secondary);
   text-decoration: none;
   text-underline-offset: 3px;
 }
@@ -725,42 +696,18 @@ button:disabled {
   text-decoration: underline;
 }
 
-/* page title with an optional subtitle and actions on the right */
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
-  margin-bottom: var(--space-6);
-}
-
-.page-header-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.page-subtitle {
-  max-width: 64ch;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.page-header .btn-primary,
-.page-header .btn-secondary {
-  min-height: 44px;
-}
-
 /* filter row above a list */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+/* pushes what follows it to the end of the row */
+.filter-gap {
+  flex: 1;
 }
 
 /* tabs: ink underline on the active tab */
@@ -776,7 +723,7 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 40px;
   margin-bottom: -1px;
   padding: 0 2px;
   border-bottom: 2px solid transparent;
@@ -794,12 +741,7 @@ button:disabled {
 
 .tab.active {
   color: var(--color-ink);
-  font-weight: 600;
   border-bottom-color: var(--color-ink);
-}
-
-.tab:active:not(:disabled) {
-  transform: none;
 }
 
 .tab-count {
@@ -818,21 +760,6 @@ button:disabled {
   border-bottom: 1px solid var(--color-border-soft);
 }
 
-/* initials in a circle, for people without a photo */
-.initials {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--color-surface-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
 /* the main link in a list row */
 .row-title-link {
   min-width: 0;
@@ -840,7 +767,7 @@ button:disabled {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-base);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-ink);
   text-decoration: none;
   text-underline-offset: 3px;
@@ -855,11 +782,10 @@ button:disabled {
 .empty-state {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-16) var(--space-6);
-  text-align: center;
-  font-size: var(--text-sm);
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-8) 0;
+  font-size: var(--text-base);
   color: var(--color-text-secondary);
 }
 
@@ -876,7 +802,6 @@ button:disabled {
 .empty-state .btn-primary,
 .empty-state .btn-secondary {
   margin-top: var(--space-3);
-  min-height: 44px;
 }
 
 /* label and value pairs in a detail view */
@@ -889,9 +814,9 @@ button:disabled {
   display: grid;
   grid-template-columns: 140px minmax(0, 1fr);
   gap: var(--space-4);
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-border-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
 }
 
 .detail-list > div:last-child {
@@ -907,6 +832,75 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+/* a page split by one rule: the record on the left, facts and actions on the right */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  min-height: calc(100vh - var(--topbar-height));
+  margin-inline: calc(var(--page-gutter) * -1);
+  margin-bottom: calc(var(--space-12) * -1);
+}
+
+.split-main {
+  min-width: 0;
+  padding: var(--space-6) var(--page-gutter) var(--space-12);
+}
+
+.split-rail {
+  border-left: 1px solid var(--color-border);
+}
+
+.split-rail-inner {
+  position: sticky;
+  top: var(--topbar-height);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+}
+
+/* blocks of a record, each a small heading over its text */
+.record-section {
+  max-width: 68ch;
+}
+
+.record-section + .record-section {
+  margin-top: var(--space-8);
+}
+
+.record-section > h2,
+.rail-title {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.record-text {
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split-main {
+    padding-block: var(--space-5) var(--space-8);
+  }
+
+  .split-rail {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  .split-rail-inner {
+    position: static;
+    padding-inline: var(--page-gutter);
+  }
+}
+
 /* stacked label and input */
 .form-field {
   display: flex;
@@ -919,6 +913,43 @@ button:disabled {
   font-size: var(--text-sm);
   color: var(--color-text);
   font-weight: 500;
+}
+
+/* a page's own form: one readable column, pairs of short fields side by side */
+.form-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 600px;
+  padding-top: var(--space-6);
+}
+
+.form-column > .error-message,
+.form-column > .success-message {
+  margin: 0;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.label-optional {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 560px) {
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* helper and error lines under a field */
@@ -937,11 +968,6 @@ button:disabled {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* pages render in place; the brand keeps motion to a few named moments */
-.page-enter {
-  animation: none;
 }
 
 .visually-hidden {
@@ -969,15 +995,14 @@ button:disabled {
 @media (max-width: 768px) {
   :root {
     --container-gutter: 16px;
-    --topbar-height: 64px;
+    --control-height: 44px;
+    --button-height: 44px;
   }
 
-  h1 {
-    font-size: 1.75rem;
-  }
-
-  h2 {
-    font-size: 1.375rem;
+  /* 16px stops phones from zooming into a focused field */
+  input,
+  textarea {
+    font-size: 1rem;
   }
 
   .detail-list > div {
@@ -989,7 +1014,8 @@ button:disabled {
 /* touch targets on phones */
 @media (max-width: 768px) {
   .chip,
-  .btn-sm {
+  .btn-sm,
+  .text-link {
     min-height: 44px;
   }
 }

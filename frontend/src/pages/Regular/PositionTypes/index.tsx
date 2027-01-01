@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import api from "../../../utils/api";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
 import StatusBadge from "../../../components/StatusBadge";
 import { QUAL_STATUS } from "../../../utils/status";
@@ -34,7 +35,7 @@ export default function RegularPositionTypes() {
   const [createError, setCreateError] = useState<Record<number, string>>({});
   const [createSuccess, setCreateSuccess] = useState<Record<number, boolean>>({});
 
-  const limit = 10;
+  const limit = 20;
   const totalPages = Math.ceil(count / limit);
 
   // show the spinner before the effect below fetches the new page
@@ -95,22 +96,16 @@ export default function RegularPositionTypes() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="RegularPositionTypes page-enter">
-      <div className="rpt-header">
-        <h1>Positions</h1>
-        <p className="rpt-subtitle">
-          Request a qualification for a position. Once an admin approves it, you appear as a
-          candidate for matching shifts.
-        </p>
-      </div>
+    <div className="RegularPositionTypes">
+      <PageHeader title="Positions" />
 
       {error && <p className="error-message">{error}</p>}
 
       {positionTypes.length === 0 ? (
-        <p className="empty-state">No position types available.</p>
+        <p className="empty-state">No positions have been set up yet.</p>
       ) : (
         <>
-          <ul className="rpt-list">
+          <ul className="row-list">
             {positionTypes.map((pt) => {
               const own = qualStatus[pt.id];
               const status = own ? QUAL_STATUS[own] : undefined;
@@ -124,26 +119,20 @@ export default function RegularPositionTypes() {
 
                     <div className="rpt-row-side">
                       {createSuccess[pt.id] ? (
-                        <span className="rpt-success">
-                          <StatusBadge tone="pending">Request submitted</StatusBadge>
-                          <Link to="/qualifications">View qualifications</Link>
-                        </span>
+                        <StatusBadge tone="pending">Requested</StatusBadge>
                       ) : own ? (
-                        <span className="rpt-own">
-                          <StatusBadge tone={status?.tone ?? "pending"}>
-                            {status?.label ?? own}
-                          </StatusBadge>
-                          <Link to="/qualifications" className="rpt-manage">
-                            Manage
-                          </Link>
-                        </span>
+                        <StatusBadge tone={status?.tone ?? "pending"}>
+                          {status?.label ?? own}
+                        </StatusBadge>
+                      ) : null}
+                      {own || createSuccess[pt.id] ? (
+                        <Link to="/qualifications" className="text-link">
+                          Manage
+                        </Link>
                       ) : (
                         creating !== pt.id && (
-                          <button
-                            className="btn-secondary btn-sm rpt-request"
-                            onClick={() => setCreating(pt.id)}
-                          >
-                            Request qualification
+                          <button className="text-link" onClick={() => setCreating(pt.id)}>
+                            Request
                           </button>
                         )
                       )}
@@ -154,23 +143,19 @@ export default function RegularPositionTypes() {
                   {creating === pt.id && (
                     <div className="rpt-create-form">
                       {createError[pt.id] && <p className="error-message">{createError[pt.id]}</p>}
-                      <label className="rpt-note-label" htmlFor={`rpt-note-${pt.id}`}>
-                        Note for the reviewer (optional)
-                      </label>
+                      <label htmlFor={`rpt-note-${pt.id}`}>Note for the reviewer (optional)</label>
                       <textarea
                         id={`rpt-note-${pt.id}`}
-                        className="rpt-note-input"
-                        placeholder="Optional note for the reviewer..."
                         value={createNote}
                         onChange={(e) => setCreateNote(e.target.value)}
                         rows={2}
                       />
                       <div className="rpt-create-actions">
-                        <button className="btn-primary btn-sm" onClick={() => handleCreate(pt.id)}>
-                          Submit request
+                        <button className="btn-primary" onClick={() => handleCreate(pt.id)}>
+                          Request qualification
                         </button>
                         <button
-                          className="btn-secondary btn-sm"
+                          className="btn-secondary"
                           onClick={() => {
                             setCreating(null);
                             setCreateNote("");

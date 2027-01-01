@@ -3,13 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../contexts/AuthContext/AuthContext";
 import AuthCard from "../../../components/AuthCard";
 import PasswordInput from "../../../components/PasswordInput";
-import useDemoLogin, { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../../Public/Landing/useDemoLogin";
+import DemoAccounts from "../../Public/Landing/DemoAccounts";
+import { getRoleHome } from "../../../utils/navLinks";
 import "./style.css";
 
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const demo = useDemoLogin();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,8 +22,8 @@ export default function Login() {
     setNotActivated(false);
     setLoading(true);
     try {
-      await login(email, password);
-      navigate("/");
+      const role = await login(email, password);
+      navigate(getRoleHome(role));
     } catch (err) {
       const message = (err as Error).message;
       // detect "not activated" from backend 403 response
@@ -41,8 +41,7 @@ export default function Login() {
   return (
     <AuthCard
       className="Login"
-      title="Sign in to Blink"
-      subtitle="Use your account, or open a demo account below."
+      title="Sign in"
       footer={
         <>
           <p>
@@ -88,7 +87,6 @@ export default function Login() {
           </div>
           <PasswordInput
             id="login-password"
-            placeholder=""
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
@@ -102,51 +100,7 @@ export default function Login() {
         </button>
       </form>
 
-      {/* one-click demo accounts, shared with the landing page */}
-      <section className="login-demo" aria-labelledby="login-demo-title">
-        <h2 id="login-demo-title" className="login-demo-title">
-          <span>Demo accounts</span>
-        </h2>
-        <ul className="login-demo-list">
-          {DEMO_ACCOUNTS.map((account) => (
-            <li key={account.role}>
-              <button
-                type="button"
-                className="login-demo-btn"
-                onClick={() => demo.enter(account.role)}
-                disabled={demo.pending !== null}
-                aria-busy={demo.pending === account.role}
-              >
-                <span className="login-demo-role">{account.label}</span>
-                <span className="login-demo-email">
-                  {demo.pending === account.role ? "Signing in…" : account.email}
-                </span>
-                {demo.pending === account.role ? (
-                  <span className="btn-spinner" aria-hidden="true" />
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path
-                      d="M9 6l6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="login-demo-note">
-          Every demo account uses the password <span className="tabular">{DEMO_PASSWORD}</span>.
-        </p>
-        {demo.error && (
-          <p className="error-message" role="alert">
-            {demo.error}
-          </p>
-        )}
-      </section>
+      <DemoAccounts />
     </AuthCard>
   );
 }

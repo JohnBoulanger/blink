@@ -1,18 +1,12 @@
 import "./style.css";
 
-interface EyeChartProps {
-  // empty: above a zero-result message; badge: a small tile beside a heading
-  variant?: "empty" | "badge";
-  className?: string;
-}
-
-// three shrinking eye-chart lines, decorative only
-export default function EyeChart({ variant = "empty", className = "" }: EyeChartProps) {
+// three shrinking eye-chart lines above a search with no results, decorative only
+export default function EyeChart() {
   return (
-    <div className={`EyeChart EyeChart-${variant} ${className}`.trim()} aria-hidden="true">
-      <span className="eyechart-line eyechart-line-1">E</span>
-      <span className="eyechart-line eyechart-line-2">F P</span>
-      <span className="eyechart-line eyechart-line-3">T O Z</span>
+    <div className="EyeChart" aria-hidden="true">
+      <span className="eyechart-line-1">E</span>
+      <span className="eyechart-line-2">F P</span>
+      <span className="eyechart-line-3">T O Z</span>
     </div>
   );
 }

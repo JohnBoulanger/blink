@@ -1,109 +1,75 @@
-/* qualifications: one hairline row per position with its document and status */
-
-.Qualifications {
-  max-width: 880px;
-}
-
-.myquals-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-6);
-  margin-bottom: var(--space-6);
-}
-
-.myquals-heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.myquals-subtitle {
-  max-width: 60ch;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.myquals-header > button {
-  flex-shrink: 0;
-  min-height: 44px;
-}
-
-/* create form */
 .myqual-create-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-5);
-  margin-bottom: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding: var(--space-4) var(--page-gutter);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
 }
 
-.myqual-create-form .error-message,
-.myqual-create-actions {
+.myqual-create-form .error-message {
   grid-column: 1 / -1;
-  margin-bottom: 0;
+  margin: 0;
 }
 
 .myqual-create-form textarea {
   min-height: var(--control-height);
+  height: var(--control-height);
 }
 
-/* rows */
-.myquals-list {
-  list-style: none;
-  border-top: 1px solid var(--color-border);
+.myqual-create-form .btn-primary {
+  min-height: var(--control-height);
 }
 
+/* name and note, document, status, next step */
 .myqual-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5) 0;
-  border-bottom: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px 130px 120px;
+  align-items: start;
+  gap: var(--space-5);
+  padding-block: 12px;
 }
 
-.myqual-row-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.myqual-row-head h2 {
-  font-family: var(--font-body);
+.myqual-main h2 {
   font-size: var(--text-base);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-.myqual-note-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-}
-
-.myqual-note {
-  max-width: 65ch;
+.myqual-note,
+.myqual-note-button,
+.myqual-updated {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
+.myqual-note {
+  max-width: 60ch;
+}
+
 .myqual-note-button {
-  min-height: 32px;
-  padding-inline: 0;
+  display: inline;
+  font-weight: 400;
   text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
   text-underline-offset: 3px;
+}
+
+.myqual-note-button:hover {
+  color: var(--color-ink);
 }
 
 .myqual-note-edit {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: 560px;
+  margin-top: var(--space-2);
+}
+
+.myqual-note-edit textarea {
+  min-height: 60px;
 }
 
 .myqual-note-edit-btns {
@@ -111,74 +77,42 @@
   gap: var(--space-2);
 }
 
-.myqual-row-actions {
+.myqual-status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.myqual-row-actions .FileUpload {
-  flex: 1;
-  min-width: 260px;
-  max-width: 520px;
-}
-
-.myqual-submit {
-  min-height: 44px;
+  flex-direction: column;
+  font-size: var(--text-sm);
 }
 
 .myqual-updated {
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
+  padding-left: 14px;
 }
 
-/* empty */
-.myquals-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-16) var(--space-6);
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
+.myqual-action {
+  text-align: right;
 }
 
-.myquals-empty-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-ink);
-}
+@media (max-width: 1000px) {
+  .myqual-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-4);
+  }
 
-.myquals-empty .btn-secondary {
-  margin-top: var(--space-3);
-  min-height: 44px;
+  .myqual-main {
+    grid-column: 1;
+  }
+
+  .myqual-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .myqual-updated {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
-  .myquals-header {
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
   .myqual-create-form {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .myqual-row-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .myqual-row-actions .FileUpload {
-    min-width: 0;
-    max-width: none;
-  }
-
-  .myqual-note-button,
-  .myqual-note-edit-btns .btn-sm {
-    min-height: 44px;
   }
 }

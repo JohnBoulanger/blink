@@ -9,8 +9,8 @@ import LoadingSpinner from "../../../components/LoadingSpinner";
 import CountdownTimer from "../../../components/CountdownTimer";
 import StatusBadge from "../../../components/StatusBadge";
 import Logo from "../../../components/Logo";
-import Illustration from "../../../components/Illustration";
-import { formatRate, formatShiftWhen, formatTime } from "../../../utils/format";
+import PageHeader from "../../../components/PageHeader";
+import { formatClock, formatClockRange, formatLongDay, formatRate } from "../../../utils/format";
 import "./style.css";
 
 // role-appropriate fallback links
@@ -248,14 +248,13 @@ export default function Negotiation() {
   if (notFound) {
     const jobsTo = JOBS_LINK[role ?? "regular"] ?? "/my-jobs";
     return (
-      <div className="Negotiation page-enter">
-        <h1>Negotiation</h1>
-        <div className="neg-empty">
-          <Illustration name="clock15" size={104} className="empty-illustration" />
-          <p className="neg-empty-title">No active negotiation</p>
+      <div className="Negotiation">
+        <PageHeader title="Negotiation" />
+        <div className="empty-state">
+          <p className="empty-state-title">No negotiation open</p>
           <p>
-            When you and the other side are both interested in a shift, either of you can open a
-            15-minute negotiation. It appears here.
+            When you and the other side are both interested in a shift, either of you can open one.
+            You get a chat and 15 minutes to decide.
           </p>
           <Link to={jobsTo} className="btn-secondary">
             {role === "business" ? "Go to your shifts" : "Go to my shifts"}
@@ -302,31 +301,28 @@ export default function Negotiation() {
   const doneLink = iAmCandidate ? "/my-jobs" : "/business/jobs";
 
   return (
-    <div className="Negotiation page-enter">
-      <header className="neg-header">
-        <h1>Negotiation</h1>
-        <p className="neg-subtitle">
-          {negotiation.job.position_type.name} · {clinicName}
-        </p>
-      </header>
+    <div className="Negotiation">
+      <PageHeader
+        title={otherName}
+        crumbs={[{ to: doneLink, label: iAmCandidate ? "My shifts" : "Your shifts" }]}
+        meta={
+          isActive ? (
+            <StatusBadge tone="live">Live</StatusBadge>
+          ) : isSuccess ? (
+            <StatusBadge tone="success">Confirmed</StatusBadge>
+          ) : (
+            <StatusBadge tone="ended">Ended</StatusBadge>
+          )
+        }
+      />
 
       <div className="neg-room">
-        {/* chat */}
         <section className="neg-chat" aria-label="Chat">
-          <header className="neg-chat-head">
-            <span className="neg-avatar" aria-hidden="true">
-              {otherName.charAt(0).toUpperCase()}
-            </span>
-            <span className="neg-chat-who">
-              <strong>{otherName}</strong>
-              <span>{negotiation.job.position_type.name}</span>
-            </span>
-          </header>
-
           <div className="neg-messages">
-            <p className="neg-system">Negotiation opened. Both sides were interested.</p>
             {messages.length === 0 && (
-              <p className="neg-no-messages">No messages yet. Say hello to start.</p>
+              <p className="neg-no-messages">
+                No messages yet. Only the two of you can see this chat.
+              </p>
             )}
             <ol className="neg-message-list" aria-label="Messages">
               {messages.map((msg, i) => {
@@ -337,8 +333,8 @@ export default function Negotiation() {
                   <li key={key} className={`neg-message ${isMine ? "mine" : "theirs"}`}>
                     <span className="visually-hidden">{isMine ? "You" : otherName}:</span>
                     <p className="msg-text">{msg.text}</p>
-                    <time className="msg-time tabular" dateTime={msg.createdAt}>
-                      {formatTime(msg.createdAt)}
+                    <time className="msg-time" dateTime={msg.createdAt}>
+                      {formatClock(msg.createdAt)}
                     </time>
                   </li>
                 );
@@ -361,21 +357,8 @@ export default function Negotiation() {
                 onChange={(e) => setInput(e.target.value)}
                 autoComplete="off"
               />
-              <button
-                type="submit"
-                className="neg-send"
-                disabled={!input.trim()}
-                aria-label="Send message"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M5 12h14M13 6l6 6-6 6"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+              <button type="submit" className="btn-secondary neg-send" disabled={!input.trim()}>
+                Send
               </button>
             </form>
           ) : (
@@ -383,30 +366,20 @@ export default function Negotiation() {
           )}
         </section>
 
-        {/* deal card */}
+        {/* the shift and the decision */}
         <section className="neg-deal" aria-label="Shift terms and decision">
-          <div className="neg-deal-head">
-            <div>
-              <p className="neg-rate tabular">
-                <strong>
-                  {formatRate(negotiation.job.salary_min, negotiation.job.salary_max)}
-                </strong>{" "}
-                /hr
-              </p>
-              <p className="neg-when tabular">
-                {formatShiftWhen(negotiation.job.start_time, negotiation.job.end_time)}
-              </p>
-            </div>
-            {isActive && <StatusBadge tone="live">Live</StatusBadge>}
-            {isSuccess && <StatusBadge tone="success">Confirmed</StatusBadge>}
-            {isFailed && <StatusBadge tone="ended">Ended</StatusBadge>}
+          <div>
+            <h2 className="neg-role">{negotiation.job.position_type.name}</h2>
+            <p>{formatLongDay(negotiation.job.start_time)}</p>
+            <p>{formatClockRange(negotiation.job.start_time, negotiation.job.end_time)}</p>
+            <p className="tabular">
+              {formatRate(negotiation.job.salary_min, negotiation.job.salary_max)} an hour
+            </p>
           </div>
 
           {/* countdown timer — shown while active */}
           {isActive && secondsLeft !== null && (
-            <div className="neg-timer">
-              <CountdownTimer seconds={secondsLeft} label="Time remaining" size="lg" />
-            </div>
+            <CountdownTimer seconds={secondsLeft} label="Time left to agree" />
           )}
 
           <dl className="neg-parties">
@@ -428,7 +401,7 @@ export default function Negotiation() {
 
           {/* accept / decline — only shown when active and undecided */}
           {isActive && !myDecision && (
-            <div className="neg-actions-wrap">
+            <div>
               {decisionError && (
                 <p className="neg-error" role="alert">
                   {decisionError}
@@ -466,13 +439,13 @@ export default function Negotiation() {
           {isSuccess && (
             <div className="neg-result" role="status">
               <div className="neg-confirmed">
-                <Logo blink="once" blinkKey={1} size={40} wordmark={false} />
+                <Logo blink="once" blinkKey={1} size={28} wordmark={false} />
                 <div>
                   <p className="neg-result-title">Shift confirmed</p>
-                  <p>Both sides accepted. The shift is filled.</p>
+                  <p>You both accepted.</p>
                 </div>
               </div>
-              <Link to={doneLink} className="btn-secondary neg-result-link">
+              <Link to={doneLink} className="btn-secondary">
                 {iAmCandidate ? "View my shifts" : "View your shifts"}
               </Link>
             </div>
@@ -481,12 +454,9 @@ export default function Negotiation() {
             <div className="neg-result" role="status">
               <div>
                 <p className="neg-result-title">Negotiation ended</p>
-                <p>No match this time. The chat and decisions are closed.</p>
+                <p>No match this time.</p>
               </div>
-              <Link
-                to={BROWSE_LINK[role ?? "regular"] ?? "/jobs"}
-                className="btn-secondary neg-result-link"
-              >
+              <Link to={BROWSE_LINK[role ?? "regular"] ?? "/jobs"} className="btn-secondary">
                 {iAmCandidate ? "Browse more shifts" : "Back to your shifts"}
               </Link>
             </div>

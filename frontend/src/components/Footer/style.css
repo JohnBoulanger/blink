@@ -1,93 +1,35 @@
-/* footer: deep brand band with the name as an eye-chart line */
-
 .Footer {
-  --footer-text: #ffffff;
-  --footer-muted: rgba(255, 255, 255, 0.82);
-  background: var(--color-brand-deep);
-  color: var(--footer-text);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
 }
 
 .footer-inner {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  padding-block: var(--space-10) var(--space-8);
-  font-size: var(--text-sm);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+  padding-block: var(--space-5);
 }
 
-.footer-signoff {
-  display: inline-flex;
-  align-self: flex-start;
-  color: var(--footer-text);
-  text-decoration: none;
-  border-radius: var(--radius-control);
-  /* room for the focus ring without moving the letters */
-  padding: 4px 8px;
-  margin: -4px -8px;
-}
-
-.footer-signoff:hover,
-.footer-signoff:visited {
-  color: var(--footer-text);
-}
-
-.footer-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-4) var(--space-10);
-  padding-top: var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--footer-muted);
-}
-
-.footer-credit {
-  color: var(--footer-text);
-  font-weight: 500;
-}
-
-.footer-notes {
+.footer-links {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.Footer a {
-  color: var(--footer-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.Footer a:hover {
-  color: var(--footer-text);
-  text-decoration-thickness: 2px;
+  gap: var(--space-5);
 }
 
 .footer-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
-/* the ink focus ring disappears on the dark band */
-.Footer :focus-visible {
-  outline-color: var(--footer-text);
+.footer-link:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
 }
 
-.Footer .footer-signoff {
-  text-decoration: none;
-}
-
-@media (max-width: 900px) {
-  .footer-row {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-  }
-}
-
-@media (max-width: 599px) {
-  .footer-signoff .ChartWordmark {
-    --chart-size: calc(48px * 0.7);
+@media (max-width: 768px) {
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

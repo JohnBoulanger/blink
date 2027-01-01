@@ -1,0 +1,37 @@
+/* search field with a leading icon, sized to sit in a filter row */
+.search-field {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 260px;
+}
+
+.search-field svg {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-field input {
+  min-height: var(--button-height);
+  padding-block: 4px;
+  padding-left: 30px;
+  font-size: var(--text-sm);
+}
+
+.search-field input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .search-field {
+    flex: 1 0 200px;
+  }
+
+  .search-field input {
+    padding-left: 32px;
+    font-size: 1rem;
+  }
+}

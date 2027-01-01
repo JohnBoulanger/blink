@@ -1,5 +1,4 @@
 import { useId } from "react";
-import Logo from "../Logo";
 import "./style.css";
 
 interface AuthCardProps {
@@ -9,11 +8,11 @@ interface AuthCardProps {
   footer?: React.ReactNode;
   // the page's own root class, e.g. "Login"
   className?: string;
-  // wider card for longer forms
+  // wider column for longer forms
   wide?: boolean;
 }
 
-// a centred card with the logo, used by every sign-in and account page
+// one narrow column with a title, used by every sign-in and account page
 export default function AuthCard({
   title,
   subtitle,
@@ -24,10 +23,9 @@ export default function AuthCard({
 }: AuthCardProps) {
   const titleId = useId();
   return (
-    <div className={`AuthCard page-enter ${className}`}>
+    <div className={`AuthCard ${className}`}>
       <section className={`auth-card${wide ? " auth-card-wide" : ""}`} aria-labelledby={titleId}>
         <header className="auth-card-head">
-          <Logo blink="off" wordmark={false} size={36} />
           <h1 id={titleId}>{title}</h1>
           {subtitle && <p className="auth-subtitle">{subtitle}</p>}
         </header>

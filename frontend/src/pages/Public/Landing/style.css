@@ -2,156 +2,48 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow-x: clip;
 }
 
-/* landing buttons run a size up from the app */
-.Landing .btn-primary,
-.Landing .btn-secondary {
-  min-height: 48px;
+.landing-how,
+.landing-clinics {
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--color-border);
 }
 
-/* section headings below the fold */
-.section-head {
+.landing-how-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  gap: var(--space-10) var(--space-16);
+  align-items: start;
+}
+
+.landing-how-copy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-bottom: var(--space-10);
+  gap: var(--space-4);
+  max-width: 52ch;
+  font-size: var(--text-lg);
 }
 
-.section-head h2 {
-  font-size: var(--text-3xl);
-  letter-spacing: -0.03em;
-}
-
-.section-head p {
-  max-width: 60ch;
-  font-size: var(--text-base);
+.landing-how-try {
   color: var(--color-text-secondary);
 }
 
-.section-title-row {
+.landing-clinics-head {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.demo-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.section-head-split {
-  flex-direction: row;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
-.section-head-split > div {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.section-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-ink);
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.section-link:hover {
-  color: var(--color-ink);
-  text-decoration-thickness: 2px;
-}
-
-/* negotiation */
-.landing-negotiation {
-  padding-block: var(--space-20);
-  border-top: 1px solid var(--color-border-soft);
-}
-
-/* clinics */
-.landing-clinics {
-  padding-block: var(--space-20);
-  border-top: 1px solid var(--color-border-soft);
-}
-
-/* closing band */
-.landing-cta {
-  padding-block: var(--space-20);
-  background: var(--color-brand-band);
-}
-
-.cta-inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.cta-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.cta-copy h2 {
-  font-size: var(--text-4xl);
-  letter-spacing: -0.035em;
-  margin-bottom: var(--space-2);
-}
-
-.cta-copy p {
-  color: var(--color-ink);
-}
-
-.cta-password {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.cta-copy .cta-signin {
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-}
-
-@media (max-width: 900px) {
-  .landing-negotiation,
-  .landing-clinics,
-  .landing-cta {
-    padding-block: var(--space-16);
-  }
-}
-
-@media (max-width: 560px) {
-  .section-head h2 {
-    font-size: var(--text-2xl);
+@media (max-width: 1000px) {
+  .landing-how,
+  .landing-clinics {
+    padding-block: var(--space-12);
   }
 
-  .cta-copy h2 {
-    font-size: var(--text-3xl);
-  }
-
-  .section-head {
-    margin-bottom: var(--space-6);
-  }
-
-  .section-head-split {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
+  .landing-how-inner {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

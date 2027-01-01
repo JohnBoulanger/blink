@@ -5,14 +5,14 @@ import api from "../../../utils/api";
 import { useNegotiation } from "../../../contexts/NegotiationContext/NegotiationContext";
 import { getClinicDirectory, hasLocation, type ClinicSummary } from "../../../utils/clinics";
 import {
+  formatClockRange,
   formatDay,
   formatDuration,
   formatLongDay,
   formatRate,
-  formatTimeRange,
 } from "../../../utils/format";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import BackLink from "../../../components/BackLink";
+import PageHeader from "../../../components/PageHeader";
 import ClinicPhoto from "../../../components/ClinicPhoto";
 import ClinicMap from "../../../components/ClinicMap";
 import StatusBadge from "../../../components/StatusBadge";
@@ -24,20 +24,29 @@ interface JobDetail {
   status: string;
   position_type: { id: number; name: string };
   business: { id: number; business_name: string; verified?: boolean };
-  note: string;
+  note?: string;
   salary_min: number;
   salary_max: number;
   start_time: string;
   end_time: string;
-  worker: { id: number } | null;
 }
 
-const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+const CRUMBS = [{ to: "/jobs", label: "Find shifts" }];
+
+// the api hides a shift's full record from people without the credential for it,
+// so this falls back to the public fields
+async function fetchPublicJob(jobId: string): Promise<JobDetail | null> {
+  const res = await api.get("/jobs/public");
+  const match = (res.data.results as JobDetail[]).find((job) => job.id === Number(jobId));
+  return match ? { ...match, status: "open" } : null;
+}
 
 export default function JobDetail() {
   const { jobId } = useParams();
   const { hasActiveNeg } = useNegotiation();
   const [job, setJob] = useState<JobDetail | null>(null);
+  // the user lacks an approved credential for this role
+  const [locked, setLocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   // null = unknown/not expressed, true = interested, false = withdrawn
@@ -51,6 +60,7 @@ export default function JobDetail() {
     async function fetchData() {
       setLoading(true);
       setError("");
+      setLocked(false);
       try {
         const [jobRes, interestsRes] = await Promise.all([
           api.get(`/jobs/${jobId}`),
@@ -64,16 +74,14 @@ export default function JobDetail() {
         // only set to true if found; otherwise leave as null (show express-interest)
         if (match) setInterested(true);
       } catch (err) {
-        if (axios.isAxiosError(err)) {
-          if (err.response?.status === 403) {
-            setError("You need an approved qualification for this position to view this job.");
-          } else if (err.response?.status === 404) {
-            setError("Job not found.");
-          } else {
-            setError("Failed to load job.");
-          }
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+        if (status === 403) {
+          const publicJob = await fetchPublicJob(jobId!).catch(() => null);
+          setJob(publicJob);
+          setLocked(true);
+          if (!publicJob) setError("This shift is for people with an approved credential.");
         } else {
-          setError("Failed to load job.");
+          setError(status === 404 ? "This shift no longer exists." : "The shift did not load.");
         }
       } finally {
         setLoading(false);
@@ -109,7 +117,7 @@ export default function JobDetail() {
       if (axios.isAxiosError(err)) {
         const status = err.response?.status;
         if (status === 409) {
-          setActionError("You already have an active negotiation — resolve it first.");
+          setActionError("You are in a negotiation already. Finish that one first.");
         } else {
           setActionError(err.response?.data?.error || "Action failed.");
         }
@@ -124,8 +132,8 @@ export default function JobDetail() {
   if (loading) return <LoadingSpinner />;
   if (error) {
     return (
-      <div className="JobDetail page-enter">
-        <BackLink to="/jobs">Back to shifts</BackLink>
+      <div className="JobDetail">
+        <PageHeader title="Shift" crumbs={CRUMBS} />
         <p className="error-message">{error}</p>
       </div>
     );
@@ -133,13 +141,18 @@ export default function JobDetail() {
   if (!job) return null;
 
   const isOpen = job.status === "open";
+  const canApply = isOpen && !locked;
   const status = getStatus(JOB_STATUS, job.status);
   const rate = formatRate(job.salary_min, job.salary_max);
   const duration = formatDuration(job.start_time, job.end_time);
   const located = hasLocation(clinic) ? clinic : null;
 
-  // the interest action, shared by the side card and the phone bottom bar
-  const action = isOpen ? (
+  // the one action, shared by the side rail and the phone bottom bar
+  const action = locked ? (
+    <Link to="/position-types" className="btn-primary jd-action">
+      Request this credential
+    </Link>
+  ) : isOpen ? (
     <>
       {interested === null && (
         <button
@@ -164,13 +177,12 @@ export default function JobDetail() {
     </>
   ) : null;
 
-  const interestStatus = !isOpen ? (
-    <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-  ) : interested === true ? (
-    <StatusBadge tone="success">Interest submitted</StatusBadge>
-  ) : interested === false ? (
-    <StatusBadge tone="ended">Interest withdrawn</StatusBadge>
-  ) : null;
+  const interestStatus =
+    interested === true ? (
+      <StatusBadge tone="success">You are interested</StatusBadge>
+    ) : interested === false ? (
+      <StatusBadge tone="ended">You withdrew</StatusBadge>
+    ) : null;
 
   const errorLine = actionError ? (
     <p className="jd-error" role="alert">
@@ -179,67 +191,58 @@ export default function JobDetail() {
   ) : null;
 
   const negotiationLink = hasActiveNeg ? (
-    <Link to="/negotiations/me" className="btn-ghost jd-neg-link">
-      View active negotiation
+    <Link to="/negotiations/me" className="text-link">
+      Open your negotiation
     </Link>
   ) : null;
 
   return (
-    <div className={`JobDetail page-enter${isOpen ? " jd-has-bar" : ""}`}>
-      <BackLink to="/jobs">Back to shifts</BackLink>
-
-      <ClinicPhoto
-        businessId={job.business.id}
-        businessName={job.business.business_name}
-        className="jd-photo"
+    <div className="JobDetail">
+      <PageHeader
+        title={job.position_type.name}
+        crumbs={CRUMBS}
+        meta={!isOpen && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
       />
 
-      <div className="jd-layout">
-        <div className="jd-main">
-          <header className="jd-header">
-            <div className="jd-title-row">
-              <h1>{job.position_type.name}</h1>
-              {!isOpen && <StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
-            </div>
-            <p className="jd-clinic">
-              <Link to={`/businesses/${job.business.id}`} className="jd-clinic-link">
-                {job.business.business_name}
-              </Link>
+      <div className="split">
+        <div className="split-main">
+          <Link to={`/businesses/${job.business.id}`} className="jd-clinic">
+            <ClinicPhoto
+              businessId={job.business.id}
+              businessName={job.business.business_name}
+              className="jd-clinic-photo"
+            />
+            <span className="jd-clinic-text">
+              <span className="jd-clinic-name">{job.business.business_name}</span>
               {clinic?.postal_address && (
-                <span className="jd-address">{clinic.postal_address}</span>
+                <span className="jd-clinic-address">{clinic.postal_address}</span>
               )}
-            </p>
-            {job.business.verified && (
-              <p className="jd-verified">Verified clinic · Reviewed by a Blink admin</p>
-            )}
-          </header>
-
-          <section className="jd-section" aria-labelledby="jd-shift-title">
-            <h2 id="jd-shift-title">One shift on {formatLongDay(job.start_time)}</h2>
-            <p className="jd-meta tabular">
-              {formatTimeRange(job.start_time, job.end_time)}
-              {duration && ` · ${duration}`}
-            </p>
-          </section>
-
-          <section className="jd-section" aria-labelledby="jd-req-title">
-            <h2 id="jd-req-title">Requirements</h2>
-            <p className="jd-meta">
-              An approved qualification for {job.position_type.name}. Yours is approved.
-            </p>
-          </section>
+              {job.business.verified && (
+                <span className="jd-clinic-address">Verified by a Blink admin</span>
+              )}
+            </span>
+          </Link>
 
           {job.note && (
-            <section className="jd-section" aria-labelledby="jd-note-title">
-              <h2 id="jd-note-title">Notes from the clinic</h2>
-              <p className="jd-note">{job.note}</p>
+            <section className="record-section" aria-labelledby="jd-note-title">
+              <h2 id="jd-note-title">From the clinic</h2>
+              <p className="record-text">{job.note}</p>
             </section>
           )}
 
+          <section className="record-section" aria-labelledby="jd-req-title">
+            <h2 id="jd-req-title">What you need</h2>
+            <p>
+              An approved {job.position_type.name} credential.{" "}
+              {locked
+                ? "You do not have one yet. Send yours in and an admin will review it."
+                : "Yours is approved."}
+            </p>
+          </section>
+
           {located && (
-            <section className="jd-section jd-map" aria-labelledby="jd-map-title">
-              <h2 id="jd-map-title">Where you will work</h2>
-              <p className="jd-meta">{located.postal_address}</p>
+            <section className="record-section" aria-labelledby="jd-map-title">
+              <h2 id="jd-map-title">Where</h2>
               <ClinicMap
                 pins={[
                   {
@@ -265,52 +268,51 @@ export default function JobDetail() {
           )}
         </div>
 
-        {/* desktop: sticky booking card */}
-        <aside className="jd-card" aria-label="Rate and interest">
-          <p className="jd-rate tabular">
-            <strong>{rate}</strong> /hr
-          </p>
-          <div className="jd-when">
-            <div>
-              <span className="jd-when-label">Start</span>
-              <span className="jd-when-time tabular">
-                {timeFormat.format(new Date(job.start_time))}
-              </span>
-              <span className="jd-when-day tabular">{formatDay(job.start_time)}</span>
-            </div>
-            <div>
-              <span className="jd-when-label">End</span>
-              <span className="jd-when-time tabular">
-                {timeFormat.format(new Date(job.end_time))}
-              </span>
-              <span className="jd-when-day tabular">{formatDay(job.end_time)}</span>
+        <aside className="split-rail" aria-label="Hours, rate and interest">
+          <div className="split-rail-inner">
+            <dl className="jd-facts">
+              <div>
+                <dt>Day</dt>
+                <dd>{formatLongDay(job.start_time)}</dd>
+              </div>
+              <div>
+                <dt>Hours</dt>
+                <dd>
+                  {formatClockRange(job.start_time, job.end_time)}
+                  {duration && <span className="jd-facts-aside">{duration}</span>}
+                </dd>
+              </div>
+              <div>
+                <dt>Rate</dt>
+                <dd className="tabular">{rate} an hour</dd>
+              </div>
+            </dl>
+            <div className="jd-apply">
+              {errorLine}
+              {interestStatus}
+              {action}
+              {canApply && interested === null && (
+                <p className="jd-hint">
+                  If the clinic is interested too, either of you can open a 15-minute negotiation.
+                </p>
+              )}
+              {negotiationLink}
             </div>
           </div>
-          {errorLine}
-          {action}
-          {interestStatus && <div className="jd-status">{interestStatus}</div>}
-          {isOpen && interested === null && (
-            <p className="jd-hint">
-              If the clinic is also interested, either side can start a 15-minute live negotiation.
-            </p>
-          )}
-          {negotiationLink}
         </aside>
       </div>
 
-      {/* phones: the card becomes a bottom bar */}
+      {/* phones: the action stays in reach at the bottom */}
       {isOpen && (
         <div className="jd-bar" aria-label="Rate and interest" role="region">
           {errorLine}
           <div className="jd-bar-row">
             <div className="jd-bar-info">
-              <p className="jd-bar-rate tabular">
-                <strong>{rate}</strong> /hr
-              </p>
+              <p className="tabular">{rate} an hour</p>
               {interestStatus ?? (
-                <p className="jd-bar-when tabular">
+                <p className="jd-bar-when">
                   {formatDay(job.start_time)}
-                  {duration && ` · ${duration}`}
+                  {duration && `, ${duration}`}
                 </p>
               )}
             </div>

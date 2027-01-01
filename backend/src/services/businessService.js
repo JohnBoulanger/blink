@@ -2,7 +2,7 @@ const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const { isValidEmail, isValidPassword, parseBoolean } = require("../helpers/validation");
 const encodePassword = require("../helpers/encodePassword");
-const { jobStartWindow } = require("../config/system");
+const system = require("../config/system");
 
 class BusinessService {
   static async registerBusiness(data) {
@@ -448,7 +448,7 @@ class BusinessService {
     }
 
     // start window validation
-    const maxStart = new Date(now.getTime() + jobStartWindow * 24 * 60 * 60 * 1000);
+    const maxStart = new Date(now.getTime() + system.jobStartWindow * 24 * 60 * 60 * 1000);
     if (start > maxStart) {
       throw { type: "validation" };
     }
@@ -519,7 +519,14 @@ class BusinessService {
     const skip = (page - 1) * limit;
 
     // validate and build orderBy
-    const allowedSortFields = ["start_time", "end_time", "salary_min", "salary_max", "updatedAt", "createdAt"];
+    const allowedSortFields = [
+      "start_time",
+      "end_time",
+      "salary_min",
+      "salary_max",
+      "updatedAt",
+      "createdAt",
+    ];
     const allowedOrders = ["asc", "desc"];
     const sortField = allowedSortFields.includes(sort) ? sort : "start_time";
     const sortOrder = allowedOrders.includes(order) ? order : "desc";
