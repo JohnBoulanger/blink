@@ -51,7 +51,7 @@ Two mechanisms together, weighted equally:
 - Primary headline (chosen 2026-10-28): "Clinics and eye care pros, matched in the blink of an eye."
 - Visual direction (2027-01-01): finish the product as it is and make it look less generated. Plain working software: one typeface, white and ink, hairlines instead of cards, colour only on small marks. DESIGN.md has the rules.
 - Ruled out by the user: generic SaaS-template filler (gradient hero, stock icon cards), a clinical/hospital look, playful or cartoon styling, and a dark/techy look.
-- Brand colour: Iris (#3451d1), kept for the logo, live status, the 15-minute dots and the active map pin. Buttons are ink.
+- Brand colour: Iris (#3451d1), kept for the logo, live status, the 15-minute dots and the map pins. Buttons are ink.
 - Eye-care signatures: the logo that blinks, and Optician Sans eye-chart lettering on the 404 page and on searches with no results.
 
 ## Evidence on Hand

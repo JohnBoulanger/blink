@@ -9,8 +9,13 @@
 }
 
 .bl-filters {
+  flex-shrink: 0;
   display: flex;
   gap: var(--space-2);
+}
+
+.bl-filters .Select {
+  flex-shrink: 0;
 }
 
 .bl-layout {
@@ -91,6 +96,7 @@
 
 @media (max-width: 560px) {
   .bl-filters {
+    flex-shrink: 0;
     width: 100%;
   }
 

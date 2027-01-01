@@ -9,7 +9,7 @@ export default function Layout() {
   const isLanding = pathname === "/";
 
   return (
-    <div className="Layout">
+    <div className={`Layout${isLanding ? " Layout-wide" : ""}`}>
       <Navbar variant="public" />
       <main className={isLanding ? "layout-main" : "layout-main container layout-contained"}>
         <Outlet />

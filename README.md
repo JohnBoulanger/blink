@@ -4,7 +4,7 @@
 
 Blink fills last-minute shifts at optometry clinics. A clinic posts the role, the hours and a pay range. When a professional and a clinic are both interested, they get a live chat and 15 minutes to agree. If both accept, the shift is booked.
 
-![Blink home page with open shifts and demo sign-in](docs/screenshots/blink-home.png)
+![Blink home page: open shifts on a map of Toronto](docs/screenshots/blink-home.png)
 
 The parts worth a look:
 
@@ -175,7 +175,7 @@ cd frontend && npx tsc -b && npx vite build
 - [Optician Sans](https://github.com/anewtypeofinterference/Optician-Sans) by ANTI Hamar and Fábio Duarte Martins, a typeface rebuilt from historical eye-chart letters. Used under the SIL Open Font License 1.1 (`frontend/src/assets/fonts/OFL.txt`).
 
 ### Maps
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, styled by [Mapbox](https://www.mapbox.com/), with [OpenFreeMap](https://openfreemap.org/) as the fallback.
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, drawn with [Mapbox](https://www.mapbox.com/) or, without a token, with [OpenFreeMap](https://openfreemap.org/) tiles.
 
 ### Photos
 The clinic photos in `frontend/public/photos/clinics/` are illustrative stock photos of optical shop fronts, windows and signs from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license). Each seeded clinic has one fixed photo, cropped to 4:3. The clinics are fictional, and the photos do not show the buildings at their addresses.

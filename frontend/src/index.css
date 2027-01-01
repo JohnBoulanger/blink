@@ -79,6 +79,9 @@
   /* the one shadow: menus, open lists and map markers, never page surfaces */
   --shadow-tier: 0 0 0 1px rgba(28, 29, 31, 0.08), 0 4px 16px rgba(28, 29, 31, 0.1);
 
+  --shadow-panel: 0 0 0 1px rgba(28, 29, 31, 0.06), 0 8px 28px rgba(28, 29, 31, 0.18);
+  --shadow-pin: 0 1px 3px rgba(28, 29, 31, 0.3), 0 3px 8px rgba(28, 29, 31, 0.16);
+
   /* control sizes */
   --control-height: 36px;
   --button-height: 32px;

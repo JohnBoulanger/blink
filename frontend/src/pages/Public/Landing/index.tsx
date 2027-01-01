@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getClinicDirectory, type ClinicSummary } from "../../../utils/clinics";
-import Hero from "./Hero";
-import OpenShifts from "./OpenShifts";
+import MapHome from "./MapHome";
 import NegotiationDemo from "./NegotiationDemo";
 import ClinicDirectory from "./ClinicDirectory";
 import "./style.css";
@@ -34,9 +33,7 @@ export default function Landing() {
 
   return (
     <div className="Landing">
-      <Hero />
-
-      <OpenShifts clinics={clinics} />
+      <MapHome clinics={clinics} />
 
       <section className="landing-how" id="how-it-works" aria-labelledby="how-title">
         <div className="container landing-how-inner">

@@ -42,7 +42,7 @@ The tokens live at the top of `frontend/src/index.css`. This file says how to us
 White, ink and two greys do nearly all the work.
 
 - **Ink** is for text and for the one main button on a screen.
-- **Iris** is for the logo, the live dot, the 15 minute dots, the active map pin and the shift bar under the pointer. It is never a button or a background, apart from the thin strip that says a negotiation is running.
+- **Iris** is for the logo, the live dot, the 15 minute dots, the map pins and the shift bar under the pointer. It is never a button or a background, apart from the thin strip that says a negotiation is running.
 - **Green** is a 7px dot for a good outcome: filled, approved, accepted, and success messages.
 - **Amber** is for the last two minutes of a negotiation.
 - **Red** is for form errors.
@@ -59,7 +59,7 @@ Optician Sans, the eye chart face, appears in two places: the 404 page and a sea
 
 **Signed in.** A 208px sidebar, then the page. Every page starts with a 52px bar (`PageHeader`) that holds the title, a count and the main action. Below it, filters, tabs and tables run edge to edge and are divided by hairlines. A record (a shift, a candidate, a profile) is a main column with a 320px rail on the right for facts and the action.
 
-**Public.** A 56px top bar and a centred column. The landing page shows the product itself: real open shifts and a negotiation you can finish.
+**Public.** A 56px top bar and a centred column. The landing page opens on a full-width map of the city. A panel over its left edge holds the headline, this week's open shifts and the sample accounts. Below the map are a negotiation you can finish and the clinics.
 
 **Phones.** At 768px and below the sidebar becomes a drawer, tables stack into label and value rows, the rail moves under the main column, and controls grow to 44px.
 
@@ -72,7 +72,7 @@ Lists and sections are not cards. A border goes around something only when it is
 - **Status** (`StatusBadge`). The marks differ in shape as well as colour: a pulsing Iris dot for live, a green dot for a good outcome, a hollow ring for waiting, a short dash for ended. In an admin table the normal state has no mark, so the exceptions stand out.
 - **Select** (`Select`). One listbox for forms and filters, with full keyboard support.
 - **Countdown** (`CountdownTimer`). Fifteen dots, one per minute, and a sentence with the time left. No ticking numbers.
-- **Map** (`ClinicMap`). A grey basemap. Ink labels group nearby shifts, white labels show a rate, and the active one turns Iris. Clinics are Iris dots.
+- **Map** (`ClinicMap`). The one place with a lot of colour, in the spirit of Apple Maps: cream land, bright water, green parks, grey roads, and neighbourhood names. The style is ours (`engines/basemap.ts`) and the Mapbox version uses the same palette. Pins are round and Iris with a white ring. A number counts the shifts there, glasses mark a clinic, and white tags show a single rate. A pin grows when its row is pointed at.
 - **Clinic photos** (`ClinicPhoto`). Small thumbnails in lists and one on the clinic page. They are illustrative and credited in the README.
 - **Empty states.** Left aligned. One line that says what is missing and one that says what to do.
 
@@ -89,5 +89,5 @@ Say what a thing does, in the words a clinic would use: "Post a shift", "Invite"
 - Gradient or tinted heroes, icon cards, line illustrations
 - Pills, badges with filled backgrounds, cards inside cards
 - A second accent colour
-- Shadows on anything that is part of the page (menus and map labels have the only one)
+- Shadows on anything that is part of the page (only menus, map pins and the panel over the map have one)
 - Pages that animate in

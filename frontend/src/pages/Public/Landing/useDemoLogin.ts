@@ -10,24 +10,29 @@ export const DEMO_PASSWORD = "123123";
 
 export const DEMO_ACCOUNTS: {
   role: DemoRole;
+  // button text on the home page
+  short: string;
   who: string;
   what: string;
   email: string;
 }[] = [
   {
     role: "regular",
+    short: "Alice, an assistant",
     who: "Alice Lin",
     what: "Optometric assistant looking for shifts",
     email: "regular1@blink.dev",
   },
   {
     role: "business",
+    short: "A clinic",
     who: "Bahen Vision Clinic",
     what: "Clinic with shifts to fill",
     email: "business1@blink.dev",
   },
   {
     role: "admin",
+    short: "Admin",
     who: "Blink admin",
     what: "Checks credentials and verifies clinics",
     email: "admin1@blink.dev",

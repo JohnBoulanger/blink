@@ -141,20 +141,36 @@
     display: none;
   }
 
+  /* role and rate, then clinic and hours */
   .board-what {
-    grid-row: 1;
+    display: contents;
+  }
+
+  .board-role,
+  .board-clinic {
     grid-column: 1;
+    min-width: 0;
   }
 
   .board-rate {
     grid-row: 1;
     grid-column: 2;
-    align-self: start;
+    text-align: right;
+  }
+
+  .board-clinic {
+    grid-row: 2;
   }
 
   .board-time {
     grid-row: 2;
-    grid-column: 1 / -1;
+    grid-column: 2;
+    text-align: right;
     color: var(--color-text-secondary);
+  }
+
+  .board-row:not(:has(.board-clinic)) .board-time {
+    grid-column: 1;
+    text-align: left;
   }
 }
