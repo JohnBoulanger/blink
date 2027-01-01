@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import api from "../../../utils/api";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import BackLink from "../../../components/BackLink";
+import PageHeader from "../../../components/PageHeader";
 import JobTabs from "../../../components/JobTabs";
 import NegotiationBanner from "../../../components/NegotiationBanner";
 import StatusBadge from "../../../components/StatusBadge";
 import { useNegotiation } from "../../../contexts/NegotiationContext/NegotiationContext";
 import {
-  formatDay,
+  formatClockRange,
   formatDuration,
   formatLongDay,
   formatRate,
-  formatTimeRange,
   toDateTimeLocal,
 } from "../../../utils/format";
 import { JOB_STATUS, getStatus } from "../../../utils/status";
@@ -31,7 +30,7 @@ interface JobDetail {
   worker: { id: number; first_name: string; last_name: string } | null;
 }
 
-const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
+const CRUMBS = [{ to: "/business/jobs", label: "Your shifts" }];
 
 export default function BusinessJobDetail() {
   const { jobId } = useParams();
@@ -96,17 +95,17 @@ export default function BusinessJobDetail() {
     const salaryMax = parseFloat(editForm.salary_max);
 
     if (isNaN(salaryMin) || salaryMin < 0) {
-      setEditError("Minimum salary must be a non-negative number.");
+      setEditError("The lowest rate must be zero or more.");
       setEditSaving(false);
       return;
     }
     if (isNaN(salaryMax) || salaryMax < salaryMin) {
-      setEditError("Maximum salary must be ≥ minimum salary.");
+      setEditError("The highest rate must be at least the lowest.");
       setEditSaving(false);
       return;
     }
     if (new Date(editForm.end_time) <= new Date(editForm.start_time)) {
-      setEditError("End time must be after start time.");
+      setEditError("The shift must end after it starts.");
       setEditSaving(false);
       return;
     }
@@ -177,8 +176,8 @@ export default function BusinessJobDetail() {
   if (loading) return <LoadingSpinner />;
   if (error) {
     return (
-      <div className="BusinessJobDetail page-enter">
-        <BackLink to="/business/jobs">Your shifts</BackLink>
+      <div className="BusinessJobDetail">
+        <PageHeader title="Shift" crumbs={CRUMBS} />
         <p className="error-message" role="alert">
           {error}
         </p>
@@ -200,9 +199,8 @@ export default function BusinessJobDetail() {
   const duration = formatDuration(job.start_time, job.end_time);
   const hasActions = (isOpen && !editing) || (isDeletable && !editing) || canNoShow;
 
-  // edit, delete and no-show sit beside the title
   const actions = hasActions ? (
-    <div className="bjd-actions">
+    <>
       {isOpen && !editing && (
         <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>
           Edit shift
@@ -240,28 +238,29 @@ export default function BusinessJobDetail() {
           onClick={handleNoShow}
           disabled={actionLoading}
         >
-          {actionLoading ? "Processing…" : "Mark no-show"}
+          {actionLoading ? "Saving…" : "Mark no-show"}
         </button>
       )}
-    </div>
+    </>
   ) : null;
 
   return (
-    <div className="BusinessJobDetail page-enter">
-      <BackLink to="/business/jobs">Your shifts</BackLink>
+    <div className="BusinessJobDetail">
+      <PageHeader
+        title={job.position_type.name}
+        crumbs={CRUMBS}
+        meta={<StatusBadge tone={status.tone}>{status.label}</StatusBadge>}
+        actions={actions}
+      />
 
-      <header className="bjd-header">
-        <div className="bjd-heading">
-          <div className="bjd-title-row">
-            <h1>{job.position_type.name}</h1>
-            <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-          </div>
-          <p className="bjd-meta tabular">
-            {formatLongDay(job.start_time)} · {formatTimeRange(job.start_time, job.end_time)}
-          </p>
-        </div>
-        {actions}
-      </header>
+      <JobTabs jobId={job.id} />
+
+      {hasActiveNeg && (
+        <NegotiationBanner
+          to="/business/negotiations/me"
+          text="A professional is waiting for your answer."
+        />
+      )}
 
       {actionError && (
         <p className="error-message" role="alert">
@@ -269,73 +268,47 @@ export default function BusinessJobDetail() {
         </p>
       )}
 
-      <JobTabs jobId={job.id} />
-
-      {/* active negotiation shortcut */}
-      {hasActiveNeg && (
-        <NegotiationBanner
-          to="/business/negotiations/me"
-          text="You have a 15-minute window open with a professional."
-          action="View negotiation"
-        />
-      )}
-
       <div className="bjd-main">
-        {/* static details — hidden when editing */}
+        {/* hidden while editing */}
         {!editing && (
-          <>
-            <section className="bjd-section" aria-labelledby="bjd-shift-title">
-              <h2 id="bjd-shift-title">Shift</h2>
-              <div className="bjd-when">
-                <div>
-                  <span className="bjd-when-label">Start</span>
-                  <span className="bjd-when-time tabular">
-                    {timeFormat.format(new Date(job.start_time))}
-                  </span>
-                  <span className="bjd-when-day tabular">{formatDay(job.start_time)}</span>
-                </div>
-                <div>
-                  <span className="bjd-when-label">End</span>
-                  <span className="bjd-when-time tabular">
-                    {timeFormat.format(new Date(job.end_time))}
-                  </span>
-                  <span className="bjd-when-day tabular">{formatDay(job.end_time)}</span>
-                </div>
-              </div>
-              {duration && <p className="bjd-text tabular">{duration}</p>}
-            </section>
-
-            <section className="bjd-section" aria-labelledby="bjd-rate-title">
-              <h2 id="bjd-rate-title">Rate</h2>
-              <p className="bjd-rate tabular">
-                <strong>{formatRate(job.salary_min, job.salary_max)}</strong> /hr
-              </p>
-            </section>
-
+          <dl className="detail-list">
+            <div>
+              <dt>Day</dt>
+              <dd>{formatLongDay(job.start_time)}</dd>
+            </div>
+            <div>
+              <dt>Hours</dt>
+              <dd>
+                {formatClockRange(job.start_time, job.end_time)}
+                {duration && <span className="bjd-aside">{duration}</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>Rate</dt>
+              <dd className="tabular">{formatRate(job.salary_min, job.salary_max)} an hour</dd>
+            </div>
             {job.worker && (
-              <section className="bjd-section" aria-labelledby="bjd-worker-title">
-                <h2 id="bjd-worker-title">Filled by</h2>
-                <p className="bjd-text bjd-worker">
-                  {job.worker.first_name} {job.worker.last_name}
-                </p>
-              </section>
+              <div>
+                <dt>Filled by</dt>
+                <dd>
+                  <Link to={`/business/jobs/${job.id}/candidates/${job.worker.id}`}>
+                    {job.worker.first_name} {job.worker.last_name}
+                  </Link>
+                </dd>
+              </div>
             )}
-
-            <section className="bjd-section" aria-labelledby="bjd-note-title">
-              <h2 id="bjd-note-title">Notes for professionals</h2>
-              {job.note ? (
-                <p className="bjd-note">{job.note}</p>
-              ) : (
-                <p className="bjd-text">No notes added.</p>
-              )}
-            </section>
-          </>
+            <div>
+              <dt>Notes</dt>
+              <dd className="record-text">
+                {job.note || <span className="bjd-aside-only">None added</span>}
+              </dd>
+            </div>
+          </dl>
         )}
 
         {/* inline edit form — open jobs only */}
         {editing && (
-          <form onSubmit={handleEditSave} className="bjd-edit-form" aria-labelledby="bjd-edit">
-            <h2 id="bjd-edit">Edit shift</h2>
+          <form onSubmit={handleEditSave} className="bjd-edit-form" aria-label="Edit shift">
             {editError && (
               <p className="error-message" role="alert">
                 {editError}
@@ -344,7 +317,7 @@ export default function BusinessJobDetail() {
 
             <div className="bjd-edit-grid">
               <div className="form-field">
-                <label htmlFor="bjd-salary-min">Minimum rate ($/hr)</label>
+                <label htmlFor="bjd-salary-min">Lowest rate ($/hr)</label>
                 <input
                   id="bjd-salary-min"
                   name="salary_min"
@@ -358,7 +331,7 @@ export default function BusinessJobDetail() {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="bjd-salary-max">Maximum rate ($/hr)</label>
+                <label htmlFor="bjd-salary-max">Highest rate ($/hr)</label>
                 <input
                   id="bjd-salary-max"
                   name="salary_max"
@@ -372,7 +345,7 @@ export default function BusinessJobDetail() {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="bjd-start">Start time</label>
+                <label htmlFor="bjd-start">Start</label>
                 <input
                   id="bjd-start"
                   name="start_time"
@@ -383,7 +356,7 @@ export default function BusinessJobDetail() {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="bjd-end">End time</label>
+                <label htmlFor="bjd-end">End</label>
                 <input
                   id="bjd-end"
                   name="end_time"
@@ -394,7 +367,7 @@ export default function BusinessJobDetail() {
                 />
               </div>
               <div className="form-field bjd-edit-wide">
-                <label htmlFor="bjd-note">Notes for professionals</label>
+                <label htmlFor="bjd-note">Notes</label>
                 <textarea
                   id="bjd-note"
                   name="note"
@@ -405,7 +378,11 @@ export default function BusinessJobDetail() {
               </div>
             </div>
 
-            <div className="bjd-edit-actions">
+            <div className="form-actions">
+              <button type="submit" className="btn-primary" disabled={editSaving}>
+                {editSaving && <span className="btn-spinner" aria-hidden="true" />}
+                {editSaving ? "Saving…" : "Save changes"}
+              </button>
               <button
                 type="button"
                 className="btn-secondary"
@@ -415,10 +392,6 @@ export default function BusinessJobDetail() {
                 }}
               >
                 Cancel
-              </button>
-              <button type="submit" className="btn-primary" disabled={editSaving}>
-                {editSaving && <span className="btn-spinner" aria-hidden="true" />}
-                {editSaving ? "Saving…" : "Save changes"}
               </button>
             </div>
           </form>

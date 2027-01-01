@@ -4,12 +4,12 @@ import axios from "axios";
 import api from "../../../utils/api";
 import useDebounce from "../../../hooks/useDebounce";
 import useMediaQuery from "../../../hooks/useMediaQuery";
-import { getClinicDirectory, hasLocation, type ClinicSummary } from "../../../utils/clinics";
-import { formatDay, formatRate, formatShiftWhen } from "../../../utils/format";
+import { getClinicDirectory, type ClinicSummary } from "../../../utils/clinics";
+import { buildShiftPins } from "../../../utils/shiftPins";
 import Pagination from "../../../components/Pagination";
-import ShiftCard from "../../../components/ShiftCard";
-import ClinicMap, { type MapPin } from "../../../components/ClinicMap";
-import Illustration from "../../../components/Illustration";
+import PageHeader from "../../../components/PageHeader";
+import ShiftBoard, { ShiftBoardSkeleton, type BoardShift } from "../../../components/ShiftBoard";
+import ClinicMap from "../../../components/ClinicMap";
 import EyeChart from "../../../components/EyeChart";
 import Select from "../../../components/Select";
 import "./style.css";
@@ -19,22 +19,11 @@ interface PositionType {
   name: string;
 }
 
-interface Job {
-  id: number;
-  status: string;
-  position_type: { id: number; name: string };
-  business: { id: number; business_name: string; verified?: boolean };
-  salary_min: number;
-  salary_max: number;
-  start_time: string;
-  end_time: string;
-}
-
 export default function Jobs() {
   // filters can arrive from the landing page search
   const [searchParams, setSearchParams] = useSearchParams();
   const businessFilter = searchParams.get("business_id") ?? "";
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const [jobs, setJobs] = useState<BoardShift[]>([]);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(1);
   const [positionTypes, setPositionTypes] = useState<PositionType[]>([]);
@@ -42,11 +31,11 @@ export default function Jobs() {
   const [sortOrder, setSortOrder] = useState("asc");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const limit = 10;
+  const limit = 20;
 
   // clinic locations come from the public clinic list, joined on the client
   const [clinics, setClinics] = useState<Map<number, ClinicSummary>>(new Map());
-  // the shift highlighted by a hovered card or pill
+  // the shift highlighted by a hovered row or map marker
   const [activeId, setActiveId] = useState<number | null>(null);
   const isPhone = useMediaQuery("(max-width: 768px)");
   const [showMap, setShowMap] = useState(false);
@@ -134,56 +123,20 @@ export default function Jobs() {
     setSearchParams(next);
   }
 
-  // one price pill per shift in the current results, at its clinic
-  const pins = useMemo<MapPin[]>(
-    () =>
-      jobs.flatMap((job) => {
-        const clinic = clinics.get(job.business.id);
-        if (!hasLocation(clinic)) return [];
-        const rate = formatRate(job.salary_min, job.salary_max);
-        return [
-          {
-            id: job.id,
-            lat: clinic.location.lat,
-            lon: clinic.location.lon,
-            label: rate,
-            title: `${job.business.business_name}, ${job.position_type.name}, ${formatDay(job.start_time)}, ${rate} per hour`,
-            card: {
-              businessId: job.business.id,
-              businessName: job.business.business_name,
-              lines: [job.position_type.name, formatShiftWhen(job.start_time, job.end_time)],
-              rate,
-              to: `/jobs/${job.id}`,
-              linkLabel: "View shift",
-            },
-          },
-        ];
-      }),
-    [jobs, clinics]
-  );
+  const pins = useMemo(() => buildShiftPins(jobs, clinics), [jobs, clinics]);
 
   const totalPages = Math.ceil(count / limit);
   const clinicName =
     clinics.get(Number(businessFilter))?.business_name ??
     jobs[0]?.business.business_name ??
     "Selected clinic";
+  const filtered = Boolean(businessFilter || positionFilter);
   const mapVisible = !isPhone || showMap;
   const listVisible = !isPhone || !showMap;
 
   let results: React.ReactNode;
   if (loading) {
-    results = (
-      <ul className="jobs-grid" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => (
-          <li key={i} className="jobs-skeleton">
-            <span className="jobs-skeleton-photo" />
-            <span className="jobs-skeleton-line jobs-skeleton-line-wide" />
-            <span className="jobs-skeleton-line" />
-            <span className="jobs-skeleton-line jobs-skeleton-line-short" />
-          </li>
-        ))}
-      </ul>
-    );
+    results = <ShiftBoardSkeleton rows={10} />;
   } else if (error) {
     results = (
       <p className="error-message" role="alert">
@@ -192,19 +145,17 @@ export default function Jobs() {
     );
   } else if (jobs.length === 0) {
     results = (
-      <div className="jobs-empty">
-        {businessFilter || positionFilter ? (
-          <EyeChart />
-        ) : (
-          <Illustration name="eye-chart" size={104} className="empty-illustration" />
-        )}
-        <p className="jobs-empty-title">No shifts match these filters</p>
-        <p>
-          {businessFilter || positionFilter
-            ? "Try another position type, or clear the filters to see every open shift."
-            : "Clinics post new shifts often. Check back soon."}
+      <div className="empty-state">
+        {filtered && <EyeChart />}
+        <p className="empty-state-title">
+          {filtered ? "No shifts match these filters" : "No open shifts right now"}
         </p>
-        {(businessFilter || positionFilter) && (
+        <p>
+          {filtered
+            ? "Try another role, or clear the filters to see every open shift."
+            : "Clinics post through the week, so check back tomorrow."}
+        </p>
+        {filtered && (
           <button
             type="button"
             className="btn-secondary"
@@ -221,52 +172,34 @@ export default function Jobs() {
   } else {
     results = (
       <>
-        <ul className="jobs-grid">
-          {jobs.map((job) => (
-            <li key={job.id}>
-              <ShiftCard
-                shift={job}
-                to={`/jobs/${job.id}`}
-                active={activeId === job.id}
-                onActiveChange={(on) =>
-                  setActiveId((current) => (on ? job.id : current === job.id ? null : current))
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        <ShiftBoard shifts={jobs} activeId={activeId} onActiveChange={setActiveId} />
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </>
     );
   }
 
   return (
-    <div className="Jobs page-enter page-wide">
-      <header className="jobs-header">
-        <h1>Find shifts</h1>
-        <p className="jobs-subtitle" aria-live="polite">
-          {loading
-            ? "Loading open shifts…"
-            : `${count} open shift${count !== 1 ? "s" : ""}${businessFilter ? ` at ${clinicName}` : ""}`}
-        </p>
-      </header>
+    <div className="Jobs">
+      <PageHeader
+        title="Find shifts"
+        meta={loading ? "" : `${count} open${businessFilter ? ` at ${clinicName}` : ""}`}
+      />
 
-      {/* filter + sort controls */}
-      <div className="jobs-controls" role="group" aria-label="Filter and sort shifts">
+      <div className="filter-bar" role="group" aria-label="Filter and sort shifts">
         <Select
-          variant="pill"
-          label="Position type"
+          variant="filter"
+          label="Role"
           value={positionFilter}
           onChange={setPositionFilter}
           active={positionFilter !== ""}
           options={[
-            { value: "", label: "All position types" },
+            { value: "", label: "All roles" },
             ...positionTypes.map((pt) => ({ value: String(pt.id), label: pt.name })),
           ]}
         />
 
         <Select
-          variant="pill"
+          variant="filter"
           label="Sort order"
           value={sortOrder}
           onChange={setSortOrder}
@@ -280,7 +213,7 @@ export default function Jobs() {
           <span className="jobs-clinic-chip">
             {clinicName}
             <button type="button" onClick={clearBusinessFilter} aria-label="Clear clinic filter">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M6 6l12 12M18 6L6 18"
                   stroke="currentColor"
@@ -291,9 +224,15 @@ export default function Jobs() {
             </button>
           </span>
         )}
+
+        {isPhone && (
+          <button type="button" className="btn-secondary" onClick={() => setShowMap((v) => !v)}>
+            {showMap ? "List" : "Map"}
+          </button>
+        )}
       </div>
 
-      <div className={`jobs-layout${isPhone ? " jobs-layout-phone" : ""}`}>
+      <div className="jobs-layout">
         {listVisible && (
           <div className="jobs-results" aria-busy={loading}>
             {results}
@@ -318,41 +257,6 @@ export default function Jobs() {
           </aside>
         )}
       </div>
-
-      {isPhone && !loading && !error && jobs.length > 0 && (
-        <button
-          type="button"
-          className="jobs-map-toggle"
-          onClick={() => setShowMap((v) => !v)}
-          aria-pressed={showMap}
-        >
-          {showMap ? (
-            <>
-              Show list
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4 6h16M4 12h16M4 18h16"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </>
-          ) : (
-            <>
-              Show map
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11v13.5"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </>
-          )}
-        </button>
-      )}
     </div>
   );
 }

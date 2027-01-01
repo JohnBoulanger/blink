@@ -4,7 +4,6 @@ import axios from "axios";
 import api from "../../../utils/api";
 import AuthCard from "../../../components/AuthCard";
 import PasswordInput from "../../../components/PasswordInput";
-import "./style.css";
 
 // password must match backend validation
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=<>?/{}~|]).{8,20}$/;

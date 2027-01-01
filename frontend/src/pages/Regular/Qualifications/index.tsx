@@ -6,9 +6,10 @@ import Pagination from "../../../components/Pagination";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import FileUpload from "../../../components/FileUpload";
 import StatusBadge from "../../../components/StatusBadge";
-import Illustration from "../../../components/Illustration";
+import PageHeader from "../../../components/PageHeader";
 import Select from "../../../components/Select";
 import { QUAL_STATUS, getStatus } from "../../../utils/status";
+import { formatDate } from "../../../utils/format";
 import "./style.css";
 
 interface Qualification {
@@ -178,23 +179,19 @@ export default function Qualifications() {
   const backendUrl = import.meta.env.VITE_BACKEND_URL || "";
 
   return (
-    <div className="Qualifications page-enter">
-      <div className="myquals-header">
-        <div className="myquals-heading">
-          <h1>Qualifications</h1>
-          <p className="myquals-subtitle">
-            Upload a PDF for each position and submit it for review. Once an admin approves it, you
-            can open and apply to that position's shifts.
-          </p>
-        </div>
-        <button
-          className={showCreate ? "btn-secondary" : "btn-primary"}
-          onClick={() => setShowCreate(!showCreate)}
-          aria-expanded={showCreate}
-        >
-          {showCreate ? "Cancel" : "Add qualification"}
-        </button>
-      </div>
+    <div className="Qualifications">
+      <PageHeader
+        title="Qualifications"
+        actions={
+          <button
+            className={showCreate ? "btn-secondary" : "btn-primary"}
+            onClick={() => setShowCreate(!showCreate)}
+            aria-expanded={showCreate}
+          >
+            {showCreate ? "Cancel" : "Add qualification"}
+          </button>
+        }
+      />
 
       {/* create form */}
       {showCreate && (
@@ -203,13 +200,13 @@ export default function Qualifications() {
           <div className="form-field">
             <Select
               variant="field"
-              label="Position type"
+              label="Position"
               id="myqual-position"
               value={newPositionId}
               onChange={setNewPositionId}
               required
               options={[
-                { value: "", label: "Select position type" },
+                { value: "", label: "Choose one" },
                 ...positionTypes.map((pt) => ({ value: String(pt.id), label: pt.name })),
               ]}
             />
@@ -218,15 +215,14 @@ export default function Qualifications() {
             <label htmlFor="myqual-note">Note for the reviewer (optional)</label>
             <textarea
               id="myqual-note"
-              placeholder="Notes (optional)"
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
-              rows={3}
+              rows={2}
             />
           </div>
-          <div className="myqual-create-actions">
+          <div>
             <button type="submit" className="btn-primary" disabled={createLoading}>
-              {createLoading ? "Creating…" : "Create qualification"}
+              {createLoading ? "Adding…" : "Add"}
             </button>
           </div>
         </form>
@@ -235,107 +231,96 @@ export default function Qualifications() {
       {loading ? (
         <LoadingSpinner />
       ) : quals.length === 0 ? (
-        <div className="myquals-empty">
-          <Illustration name="verified-id" size={104} className="empty-illustration" />
-          <p className="myquals-empty-title">No qualifications yet</p>
-          <p>Add one for each position you want to work. An admin reviews your document.</p>
-          {!showCreate && (
-            <button className="btn-secondary" onClick={() => setShowCreate(true)}>
-              Add qualification
-            </button>
-          )}
+        <div className="empty-state">
+          <p className="empty-state-title">No qualifications yet</p>
+          <p>
+            Add one for each position you want to work and upload the certificate as a PDF. An admin
+            reviews it, and then you can apply to those shifts.
+          </p>
         </div>
       ) : (
-        <ul className="myquals-list">
+        <ul className="row-list">
           {quals.map((q) => {
             const nextStatus = ALLOWED_SUBMIT[q.status];
             const status = getStatus(QUAL_STATUS, q.status);
+            const busy = actionLoading === q.id;
             return (
               <li key={q.id} className="myqual-row">
-                <div className="myqual-row-head">
+                <div className="myqual-main">
                   <h2>{q.position_type.name}</h2>
-                  <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                  {editingNoteId === q.id ? (
+                    <div className="myqual-note-edit">
+                      <label className="visually-hidden" htmlFor={`myqual-note-${q.id}`}>
+                        Note for the reviewer
+                      </label>
+                      <textarea
+                        id={`myqual-note-${q.id}`}
+                        value={editNoteValue}
+                        onChange={(e) => setEditNoteValue(e.target.value)}
+                        rows={2}
+                      />
+                      <div className="myqual-note-edit-btns">
+                        <button
+                          className="btn-primary"
+                          onClick={() => handleNoteSave(q.id)}
+                          disabled={busy}
+                        >
+                          {busy ? "Saving…" : "Save"}
+                        </button>
+                        <button className="btn-secondary" onClick={() => setEditingNoteId(null)}>
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="myqual-note">
+                      {q.note}{" "}
+                      <button
+                        className="myqual-note-button"
+                        onClick={() => {
+                          setEditingNoteId(q.id);
+                          setEditNoteValue(q.note || "");
+                        }}
+                      >
+                        {q.note ? "Edit note" : "Add a note"}
+                      </button>
+                    </p>
+                  )}
+                  {actionError[q.id] && <p className="error-message">{actionError[q.id]}</p>}
                 </div>
 
-                {/* inline note editing */}
-                {editingNoteId === q.id ? (
-                  <div className="myqual-note-edit">
-                    <label className="visually-hidden" htmlFor={`myqual-note-${q.id}`}>
-                      Note
-                    </label>
-                    <textarea
-                      id={`myqual-note-${q.id}`}
-                      value={editNoteValue}
-                      onChange={(e) => setEditNoteValue(e.target.value)}
-                      rows={2}
-                      placeholder="Add a note..."
-                    />
-                    <div className="myqual-note-edit-btns">
-                      <button
-                        className="btn-primary btn-sm"
-                        onClick={() => handleNoteSave(q.id)}
-                        disabled={actionLoading === q.id}
-                      >
-                        {actionLoading === q.id ? "Saving…" : "Save"}
-                      </button>
-                      <button
-                        className="btn-secondary btn-sm"
-                        onClick={() => setEditingNoteId(null)}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="myqual-note-row">
-                    {q.note && <p className="myqual-note">{q.note}</p>}
-                    <button
-                      className="btn-ghost btn-sm myqual-note-button"
-                      onClick={() => {
-                        setEditingNoteId(q.id);
-                        setEditNoteValue(q.note || "");
-                      }}
-                    >
-                      {q.note ? "Edit note" : "Add note"}
-                    </button>
-                  </div>
-                )}
+                <FileUpload
+                  title={q.position_type.name}
+                  accept="application/pdf"
+                  fileUrl={q.document ? `${backendUrl}${q.document}` : null}
+                  fileLabel="Document"
+                  emptyLabel="No document"
+                  replaceLabel="Replace"
+                  uploadLabel="Upload PDF"
+                  disabled={busy}
+                  onSelect={(file) => handleDocUpload(q.id, file)}
+                />
 
-                {actionError[q.id] && <p className="error-message">{actionError[q.id]}</p>}
+                <div className="myqual-status">
+                  <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                  <span className="myqual-updated">{formatDate(q.updatedAt)}</span>
+                </div>
 
-                <div className="myqual-row-actions">
-                  {/* document upload */}
-                  <FileUpload
-                    title="Document"
-                    accept="application/pdf"
-                    fileUrl={q.document ? `${backendUrl}${q.document}` : null}
-                    fileLabel="View document (PDF)"
-                    emptyLabel="No document yet"
-                    replaceLabel="Replace PDF"
-                    uploadLabel="Upload PDF"
-                    disabled={actionLoading === q.id}
-                    onSelect={(file) => handleDocUpload(q.id, file)}
-                  />
-
-                  {/* status transition */}
+                <div className="myqual-action">
                   {nextStatus && (
                     <button
-                      className={`${q.status === "approved" ? "btn-secondary" : "btn-primary"} myqual-submit`}
+                      className="text-link"
                       onClick={() => handleStatusChange(q.id, nextStatus)}
-                      disabled={actionLoading === q.id}
+                      disabled={busy}
                     >
-                      {actionLoading === q.id
+                      {busy
                         ? "Saving…"
                         : nextStatus === "submitted"
                           ? "Submit for review"
-                          : "Mark as revised"}
+                          : "Resubmit"}
                     </button>
                   )}
                 </div>
-
-                <span className="myqual-updated tabular">
-                  Updated {new Date(q.updatedAt).toLocaleDateString()}
-                </span>
               </li>
             );
           })}

@@ -65,11 +65,11 @@
 }
 
 .addr-search-option:hover {
-  background: var(--accent-subtle);
+  background: var(--color-surface-subtle);
   color: var(--color-ink);
 }
 
 /* separator between consecutive options */
 .addr-search-option + .addr-search-option {
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid var(--color-border-soft);
 }

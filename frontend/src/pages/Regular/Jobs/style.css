@@ -1,225 +1,85 @@
-/* shift search: filter pills, photo cards and a sticky map */
-
-.Jobs {
-  display: flex;
-  flex-direction: column;
+/* the board and the map fill the page column side by side */
+.jobs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38%;
+  align-items: start;
+  margin-inline: calc(var(--page-gutter) * -1);
+  margin-bottom: calc(var(--space-12) * -1);
 }
 
-.jobs-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-5);
+.Jobs .ShiftBoard {
+  --board-gutter: var(--page-gutter);
 }
 
-.jobs-subtitle {
+.jobs-results > .empty-state,
+.jobs-results > .Pagination {
+  padding-inline: var(--page-gutter);
+}
+
+.jobs-results > .error-message {
+  margin: var(--space-4) var(--page-gutter);
+}
+
+.jobs-map {
+  position: sticky;
+  top: var(--topbar-height);
+}
+
+.jobs-map-frame {
+  height: calc(100vh - var(--topbar-height));
+  min-height: 360px;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+
+.jobs-map-note {
+  position: absolute;
+  inset: auto 12px 32px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
-/* filter row: pill selects and the clinic chip */
-.jobs-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-8);
-}
-
-/* clinic filter passed from the landing search */
+/* a clinic filter that came with the link */
 .jobs-clinic-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: var(--control-height);
-  padding: 0 4px 0 18px;
-  border: 1px solid var(--color-ink);
-  border-radius: var(--radius-full);
-  box-shadow: inset 0 0 0 1px var(--color-ink);
+  min-height: var(--button-height);
+  padding-left: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink);
+  font-weight: 500;
 }
 
 .jobs-clinic-chip button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  color: inherit;
+  width: var(--button-height);
+  align-self: stretch;
+  color: var(--color-text-secondary);
 }
 
 .jobs-clinic-chip button:hover {
-  background: var(--color-surface-subtle);
-}
-
-/* results beside the map */
-.jobs-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 40%);
-  gap: var(--space-8);
-  align-items: start;
-}
-
-.jobs-layout-phone {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.jobs-grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-10) var(--space-6);
-}
-
-.jobs-map {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--space-6));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.jobs-map-frame {
-  height: calc(100vh - var(--topbar-height) - var(--space-12));
-  min-height: 360px;
-}
-
-.jobs-map-note {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-/* loading */
-.jobs-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.jobs-skeleton-photo,
-.jobs-skeleton-line {
-  display: block;
-  background: var(--color-surface-muted);
-}
-
-.jobs-skeleton-photo {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-card);
-}
-
-.jobs-skeleton-line {
-  height: 12px;
-  width: 64%;
-  border-radius: var(--radius-full);
-}
-
-.jobs-skeleton-line-wide {
-  width: 84%;
-  margin-top: 4px;
-}
-
-.jobs-skeleton-line-short {
-  width: 36%;
-}
-
-/* empty */
-.jobs-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-12) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.jobs-empty-title {
-  font-size: var(--text-base);
-  font-weight: 600;
   color: var(--color-ink);
 }
 
-.jobs-empty .btn-secondary {
-  margin-top: var(--space-2);
-}
-
-/* phones: list or map, switched by a floating pill */
-.jobs-map-toggle {
-  position: fixed;
-  left: 50%;
-  bottom: var(--space-6);
-  z-index: 90;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 48px;
-  padding: 0 20px;
-  border-radius: var(--radius-full);
-  background: var(--color-ink);
-  color: #ffffff;
-  box-shadow: var(--shadow-tier);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transform: translateX(-50%);
-}
-
-.jobs-map-toggle:hover {
-  background: #000000;
-}
-
-.jobs-map-toggle:active:not(:disabled) {
-  transform: translateX(-50%) scale(0.98);
-}
-
-@media (max-width: 1100px) {
-  .jobs-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: var(--space-6);
-  }
-}
-
 @media (max-width: 768px) {
-  .jobs-layout,
-  .jobs-layout-phone {
+  .jobs-layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .jobs-controls {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--container-gutter) * -1);
-    padding: 2px var(--container-gutter);
-    margin-bottom: var(--space-6);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .Select-pill,
-  .jobs-clinic-chip {
-    flex-shrink: 0;
-  }
-
-  .jobs-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
-  }
-
-  .jobs-results {
-    padding-bottom: var(--space-16);
   }
 
   .jobs-map {
-    position: static;
+    position: relative;
+    top: 0;
   }
 
   .jobs-map-frame {
-    height: calc(100vh - var(--topbar-height) - 280px);
-    min-height: 320px;
+    height: calc(100vh - var(--topbar-height) - 130px);
+    border: 0;
   }
 }

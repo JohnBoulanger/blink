@@ -11,6 +11,7 @@ web
 Primary audience today: recruiters and hiring managers evaluating the author (John Boulanger) for software roles. They open the demo, log in with a seeded account, and click through for two to three minutes. The product must read as a real, shipped product to them.
 
 In-product users (fictional, served by the demo data):
+
 - Optometry professionals (assistants, opticians, technicians, optometrists) looking for individual shifts.
 - Optometry clinics that need to fill shifts quickly with qualified people.
 - Platform administrators who verify clinics, review credentials, and tune system settings.
@@ -22,6 +23,7 @@ Blink is a real-time staffing platform that connects qualified eye care professi
 ## Positioning
 
 Two mechanisms together, weighted equally:
+
 - Time-boxed, real-time negotiation: a clinic and a professional negotiate a shift live in a 15-minute window, then both confirm. Fast, decisive matching instead of message threads.
 - Verified credentials: admins review qualification documents before a professional appears in clinic search, so clinics trust who they hire.
 
@@ -35,9 +37,9 @@ Two mechanisms together, weighted equally:
 
 ## Capabilities and Constraints
 
-- Stack: React 19 + TypeScript + Vite frontend, Express + Prisma + SQLite + Socket.IO backend, single-service deploy. Maps use Mapbox GL JS with the Mapbox Standard style when a Mapbox token is set, and fall back to MapLibre GL JS with OpenFreeMap tiles without one (OpenStreetMap data in both). Fonts are self-hosted (Schibsted Grotesk and Inter through Fontsource, Optician Sans under the SIL Open Font License 1.1).
+- Stack: React 19 + TypeScript + Vite frontend, Express + Prisma + SQLite + Socket.IO backend, single-service deploy. Maps use Mapbox GL JS with the Mapbox Standard style when a Mapbox token is set, and fall back to MapLibre GL JS with OpenFreeMap tiles without one (OpenStreetMap data in both). Fonts are self-hosted (Schibsted Grotesk through Fontsource, Optician Sans under the SIL Open Font License 1.1).
 - All existing features, pages, and workflows stay. The overhaul changes presentation, not functionality.
-- The product name is Blink (formerly Visus). No logo asset exists yet.
+- The product name is Blink (formerly Visus). The logo is the two-lid eye in `frontend/src/components/Logo`.
 - The seeded Toronto clinics and demo accounts stay as the content shown.
 - Copy and wording may be rewritten for clarity.
 - Hosting is undecided (Railway was taken down for cost). Development happens locally with `npm run dev`.
@@ -47,15 +49,15 @@ Two mechanisms together, weighted equally:
 - Name: Blink (renamed from Visus on 2026-10-28). The name pairs eyes with speed: shifts filled in a blink, matching the 15-minute negotiation.
 - Core idea, in the user's words: matching clinics to professionals in the blink of an eye. Copy and identity build on this.
 - Primary headline (chosen 2026-10-28): "Clinics and eye care pros, matched in the blink of an eye."
-- Visual direction (chosen 2026-10-28): the category standard, played straight. Blink should look like a clean, conventional staffing marketplace at the craft level of Linear and Airbnb, with no gimmicks or novelty themes.
+- Visual direction (2027-01-01): finish the product as it is and make it look less generated. Plain working software: one typeface, white and ink, hairlines instead of cards, colour only on small marks. DESIGN.md has the rules.
 - Ruled out by the user: generic SaaS-template filler (gradient hero, stock icon cards), a clinical/hospital look, playful or cartoon styling, and a dark/techy look.
-- Brand colour (chosen 2026-10-29): Iris (#3451d1) replaces Pine green as the one accent, for primary buttons, the logo's lower lid, live status and selected states. Sky (pale tint #eaefff, mid tone #9db8ff) replaces the green bands and tints. Deep Iris (#1f2f86) carries the footer.
-- Eye-care signatures (chosen 2026-10-29): eight spot illustrations in ink with one Iris detail (storefront, verified ID, 15-minute clock, glasses, phoropter, eye chart, calendar, clinic pin) on the "How it works" steps and the empty states; a natural logo blink where only the upper lid closes (blink A); and Optician Sans eye-chart lettering in four places only: the 404 page, zero-result search charts, the admin credential review badge and the footer sign-off. The home hero has no background chart.
+- Brand colour: Iris (#3451d1), kept for the logo, live status, the 15-minute dots and the map pins. Buttons are ink.
+- Eye-care signatures: the logo that blinks, and Optician Sans eye-chart lettering on the 404 page and on searches with no results.
 
 ## Evidence on Hand
 
-- Seed data: 15 Toronto optometry clinics with addresses and coordinates, 20 professionals, 12 position types, open/filled/expired shifts (`backend/prisma/seed.js`).
-- No real customers, testimonials, usage numbers, or press exist. Do not fabricate them. Platform stats on the landing page must come from real data (clinic count, position type count).
+- Seed data: 15 Toronto optometry clinics with addresses and coordinates, 20 professionals, 12 position types, open/filled/expired shifts (`backend/prisma/seed.js`, with the content in `seed-data.js`).
+- No real customers, testimonials, usage numbers, or press exist. Do not fabricate them. Any count shown must come from real data.
 
 ## Product Principles
 

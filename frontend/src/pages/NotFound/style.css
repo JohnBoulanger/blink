@@ -60,17 +60,10 @@
   color: var(--color-border-strong);
 }
 
-.nf-rule {
-  width: 220px;
-  max-width: 60%;
-  height: 1px;
-  margin: var(--space-4) 0 var(--space-1);
-  background: var(--color-border-soft);
-}
-
 .NotFound h1 {
-  font-size: 1.625rem;
-  letter-spacing: -0.03em;
+  margin-top: var(--space-5);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 
@@ -82,5 +75,4 @@
 
 .NotFound .btn-primary {
   margin-top: var(--space-3);
-  min-height: 44px;
 }

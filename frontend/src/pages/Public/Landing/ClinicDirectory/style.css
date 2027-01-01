@@ -1,120 +1,53 @@
-.clinic-grid {
+.ClinicDirectory {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-10) var(--space-6);
+  gap: var(--space-4) var(--space-8);
+  min-height: 240px;
 }
 
-/* the card bleeds 8px past its cell so the hover shadow has room */
-.clinic-card {
+.clinic-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-control);
+}
+
+.clinic-line-photo {
+  width: 52px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.clinic-line-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  height: calc(100% + 16px);
-  margin: -8px;
-  padding: 8px;
-  border-radius: calc(var(--radius-card) + 6px);
-  color: var(--color-ink);
-  text-decoration: none;
-  transition:
-    box-shadow 0.25s var(--ease-out),
-    transform 0.25s var(--ease-out);
+  min-width: 0;
+  line-height: 1.4;
 }
 
-.clinic-card:hover {
-  color: var(--color-ink);
-  box-shadow: var(--shadow-tier);
-  transform: translateY(-2px);
+.clinic-line-name {
+  font-weight: 500;
 }
 
-.clinic-card .ClinicPhoto {
-  margin-bottom: var(--space-3);
+.clinic-line:hover .clinic-line-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.clinic-card-name {
-  font-size: var(--text-md);
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.clinic-card-address {
-  font-size: var(--text-md);
-  line-height: 1.35;
-  color: var(--color-text-secondary);
-}
-
-.clinic-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.clinic-skeleton-photo,
-.clinic-skeleton-line {
-  display: block;
-  background: var(--color-surface-muted);
-}
-
-.clinic-skeleton-photo {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-card);
-}
-
-.clinic-skeleton-line {
-  width: 70%;
-  height: 12px;
-  border-radius: var(--radius-full);
-}
-
-.clinic-list-message {
-  padding: var(--space-6) 0;
+.clinic-line-address {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
-.clinic-list-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-block: var(--space-6);
-  text-align: center;
-}
-
-.clinic-list-empty .clinic-list-message {
-  padding: var(--space-3) 0 0;
-}
-
-@media (hover: none) {
-  .clinic-card:hover {
-    box-shadow: none;
-    transform: none;
-  }
-}
-
 @media (max-width: 900px) {
-  .clinic-grid {
+  .ClinicDirectory {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 480px) {
-  .clinic-grid {
-    gap: var(--space-6) var(--space-3);
-  }
-
-  .clinic-card-name,
-  .clinic-card-address {
-    font-size: var(--text-sm);
-  }
-
-  .clinic-card {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .clinic-card:hover {
-    box-shadow: none;
-    transform: none;
+@media (max-width: 560px) {
+  .ClinicDirectory {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

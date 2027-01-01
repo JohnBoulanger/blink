@@ -4,13 +4,12 @@ import axios from "axios";
 import api from "../../../utils/api";
 import Pagination from "../../../components/Pagination";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import BackLink from "../../../components/BackLink";
+import PageHeader from "../../../components/PageHeader";
 import JobTabs from "../../../components/JobTabs";
 import NegotiationBanner from "../../../components/NegotiationBanner";
 import StatusBadge from "../../../components/StatusBadge";
 import { useNegotiation } from "../../../contexts/NegotiationContext/NegotiationContext";
 import { formatDay } from "../../../utils/format";
-import "./style.css";
 
 interface InterestRow {
   interest_id: number;
@@ -37,7 +36,7 @@ export default function BusinessJobInterests() {
   const [negLoading, setNegLoading] = useState<number | null>(null);
   const [negError, setNegError] = useState<Record<number, string>>({});
 
-  const limit = 10;
+  const limit = 20;
 
   // fetch job status once so we can block negotiation start when the job isn't open
   useEffect(() => {
@@ -112,7 +111,7 @@ export default function BusinessJobInterests() {
     body = (
       <div className="empty-state">
         <p className="empty-state-title">No one is interested yet</p>
-        <p>Invite available professionals from the candidates list to get things moving.</p>
+        <p>You can invite people from the candidates list.</p>
         <Link to={`/business/jobs/${jobId}/candidates`} className="btn-secondary">
           See candidates
         </Link>
@@ -121,91 +120,87 @@ export default function BusinessJobInterests() {
   } else {
     body = (
       <>
-        <ul className="row-list">
-          {interests.map((row) => {
-            const name = `${row.user.first_name} ${row.user.last_name}`;
-            return (
-              <li key={row.interest_id} className="bji-row">
-                <span className="initials" aria-hidden="true">
-                  {row.user.first_name.charAt(0)}
-                  {row.user.last_name.charAt(0)}
-                </span>
-                <Link
-                  to={`/business/jobs/${jobId}/candidates/${row.user.id}`}
-                  className="row-title-link"
-                >
-                  {name}
-                </Link>
-                <span className="bji-status">
-                  {/* mutual = both parties interested, so a negotiation can start */}
-                  {row.mutual && jobStatus === "filled" ? (
-                    <StatusBadge tone="success">Shift filled</StatusBadge>
-                  ) : row.mutual ? (
-                    <StatusBadge tone="success">Both interested</StatusBadge>
-                  ) : (
-                    <StatusBadge tone="pending">Waiting for your invite</StatusBadge>
-                  )}
-                </span>
-                <span className="bji-actions">
-                  <Link
-                    to={`/business/jobs/${jobId}/candidates/${row.user.id}`}
-                    className="btn-ghost btn-sm bji-profile-link"
-                  >
-                    View profile
-                  </Link>
-                  {/* only allow starting a negotiation on open jobs */}
-                  {row.mutual && !hasActiveNeg && jobStatus === "open" && (
-                    <button
-                      type="button"
-                      className="btn-primary btn-sm"
-                      onClick={() => handleStartNeg(row.interest_id)}
-                      disabled={negLoading === row.interest_id}
-                      aria-label={`Start negotiation with ${name}`}
-                    >
-                      {negLoading === row.interest_id ? "Starting…" : "Start negotiation"}
-                    </button>
-                  )}
-                </span>
-                {negError[row.interest_id] && (
-                  <p className="bji-error" role="alert">
-                    {negError[row.interest_id]}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Status</th>
+                <th scope="col">
+                  <span className="visually-hidden">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {interests.map((row) => {
+                const name = `${row.user.first_name} ${row.user.last_name}`;
+                const profile = `/business/jobs/${jobId}/candidates/${row.user.id}`;
+                return (
+                  <tr key={row.interest_id}>
+                    <td className="cell-primary">
+                      <Link to={profile} className="row-title-link">
+                        {name}
+                      </Link>
+                      {negError[row.interest_id] && (
+                        <p className="field-error" role="alert">
+                          {negError[row.interest_id]}
+                        </p>
+                      )}
+                    </td>
+                    <td>
+                      {/* mutual = both parties interested, so a negotiation can start */}
+                      {row.mutual && jobStatus === "filled" ? (
+                        <StatusBadge tone="success">Shift filled</StatusBadge>
+                      ) : row.mutual ? (
+                        <StatusBadge tone="success">Both interested</StatusBadge>
+                      ) : (
+                        <StatusBadge tone="pending">Waiting for your invite</StatusBadge>
+                      )}
+                    </td>
+                    <td className="cell-actions">
+                      {/* only open shifts can be negotiated, one at a time */}
+                      {row.mutual && !hasActiveNeg && jobStatus === "open" && (
+                        <button
+                          type="button"
+                          className="text-link"
+                          onClick={() => handleStartNeg(row.interest_id)}
+                          disabled={negLoading === row.interest_id}
+                          aria-label={`Start negotiation with ${name}`}
+                        >
+                          {negLoading === row.interest_id ? "Starting…" : "Negotiate"}
+                        </button>
+                      )}
+                      {!row.mutual && jobStatus === "open" && (
+                        <Link to={profile} className="text-link">
+                          Review
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </>
     );
   }
 
   return (
-    <div className="BusinessJobInterests page-enter">
-      <BackLink to="/business/jobs">Your shifts</BackLink>
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Interests</h1>
-          <p className="page-subtitle" aria-live="polite">
-            {[
-              positionName,
-              startTime && formatDay(startTime),
-              !loading && !error && `${count} interested`,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
-      </header>
+    <div className="BusinessJobInterests">
+      <PageHeader
+        title={positionName || "Shift"}
+        crumbs={[{ to: "/business/jobs", label: "Your shifts" }]}
+        meta={startTime && formatDay(startTime)}
+      />
 
       <JobTabs jobId={jobId ?? ""} />
 
-      {/* active negotiation notice — block starting another */}
       {hasActiveNeg && (
         <NegotiationBanner
           to="/business/negotiations/me"
-          text="Finish your live negotiation before you start a new one."
-          action="View negotiation"
+          text="Finish this one before you start another."
         />
       )}
 

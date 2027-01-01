@@ -1,62 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import api from "../../../utils/api";
-import Hero from "./Hero";
-import ShiftCards from "./ShiftCards";
-import HowItWorks from "./HowItWorks";
+import { getClinicDirectory, type ClinicSummary } from "../../../utils/clinics";
+import MapHome from "./MapHome";
 import NegotiationDemo from "./NegotiationDemo";
 import ClinicDirectory from "./ClinicDirectory";
-import DemoEntry from "./DemoEntry";
-import type { Clinic, PositionType } from "./types";
 import "./style.css";
-
-// the public list is paginated, so walk every page
-async function fetchAllClinics(): Promise<{ clinics: Clinic[]; count: number }> {
-  const clinics: Clinic[] = [];
-  const limit = 50;
-  let page = 1;
-  let count = 0;
-  while (true) {
-    const res = await api.get("/businesses", {
-      params: { page, limit, sort: "business_name", order: "asc" },
-    });
-    count = res.data.count;
-    clinics.push(...(res.data.results as Clinic[]));
-    if (page * limit >= count) break;
-    page += 1;
-  }
-  return { clinics, count };
-}
 
 export default function Landing() {
   const location = useLocation();
-  const [clinics, setClinics] = useState<Clinic[]>([]);
-  const [clinicCount, setClinicCount] = useState<number | null>(null);
-  const [positionTypes, setPositionTypes] = useState<PositionType[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [clinics, setClinics] = useState<Map<number, ClinicSummary>>(new Map());
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    // roles are optional for the search, so a failure leaves "Any role" only
-    const roles = api
-      .get("/position-types", { params: { limit: 100 } })
-      .then((res) => {
-        if (!cancelled) setPositionTypes(res.data.results as PositionType[]);
-      })
-      .catch(() => undefined);
-    const directory = fetchAllClinics()
-      .then((data) => {
-        if (cancelled) return;
-        setClinics(data.clinics);
-        setClinicCount(data.count);
+    getClinicDirectory()
+      .then((directory) => {
+        if (!cancelled) setClinics(directory);
       })
       .catch(() => {
-        if (!cancelled) setError(true);
+        if (!cancelled) setFailed(true);
       });
-    Promise.all([roles, directory]).finally(() => {
-      if (!cancelled) setLoading(false);
-    });
     return () => {
       cancelled = true;
     };
@@ -65,28 +28,31 @@ export default function Landing() {
   // honour section links such as /#how-it-works coming from other pages
   useEffect(() => {
     if (!location.hash) return;
-    const target = document.getElementById(location.hash.slice(1));
-    target?.scrollIntoView({ block: location.hash === "#demo" ? "center" : "start" });
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
   }, [location.hash]);
 
   return (
     <div className="Landing">
-      <Hero clinics={clinics} positionTypes={positionTypes} loading={loading} />
+      <MapHome clinics={clinics} />
 
-      <ShiftCards clinics={clinics} />
-
-      <HowItWorks />
-
-      <section className="landing-negotiation" aria-labelledby="negotiation-title">
-        <div className="container">
-          <div className="section-head">
-            <div className="section-title-row">
-              <h2 id="negotiation-title">See a negotiation</h2>
-              <span className="demo-tag">Demo</span>
-            </div>
+      <section className="landing-how" id="how-it-works" aria-labelledby="how-title">
+        <div className="container landing-how-inner">
+          <div className="landing-how-copy">
+            <h2 id="how-title">How it works</h2>
             <p>
-              A clinic and a professional get one 15-minute window to agree. Accept the shift to see
-              how it ends.
+              A clinic posts the role, the hours and a pay range. It can invite people it likes or
+              wait for them to apply.
+            </p>
+            <p>
+              Only people with an approved credential for that role can take the shift. An admin
+              reads every certificate first.
+            </p>
+            <p>
+              When both sides are interested, either one can start a negotiation. They get a chat
+              and 15 minutes. The shift is booked only if both accept.
+            </p>
+            <p className="landing-how-try">
+              Here you are Alice, and the clinic has already accepted. Your move.
             </p>
           </div>
           <NegotiationDemo />
@@ -95,36 +61,13 @@ export default function Landing() {
 
       <section className="landing-clinics" id="clinics" aria-labelledby="clinics-title">
         <div className="container">
-          <div className="section-head section-head-split">
-            <div>
-              <h2 id="clinics-title">Clinics on Blink</h2>
-              <p>
-                {clinicCount !== null
-                  ? `${clinicCount} optometry clinics across Toronto post shifts here.`
-                  : "Optometry clinics across Toronto post shifts here."}
-              </p>
-            </div>
-            <Link to="/businesses" className="section-link">
-              Browse all clinics
+          <div className="landing-clinics-head">
+            <h2 id="clinics-title">Clinics on Blink</h2>
+            <Link to="/businesses" className="text-link">
+              See them on a map
             </Link>
           </div>
-          <ClinicDirectory clinics={clinics} loading={loading} error={error} />
-        </div>
-      </section>
-
-      <section className="landing-cta" aria-labelledby="cta-title">
-        <div className="container cta-inner">
-          <div className="cta-copy">
-            <h2 id="cta-title">See Blink from every side.</h2>
-            <p>
-              Demo data resets on restart. Password for every account:{" "}
-              <span className="cta-password">123123</span>.
-            </p>
-            <p className="cta-signin">
-              Prefer a specific account? <Link to="/login">Sign in manually</Link>.
-            </p>
-          </div>
-          <DemoEntry />
+          <ClinicDirectory clinics={Array.from(clinics.values())} failed={failed} />
         </div>
       </section>
     </div>

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import api from "../../../utils/api";
+import PageHeader from "../../../components/PageHeader";
 import "./style.css";
 
 // each system setting — endpoint, label, display unit, and multiplier to convert to native api unit
@@ -22,7 +23,7 @@ const SETTINGS: SettingConfig[] = [
     endpoint: "/system/negotiation-window",
     field: "negotiation_window",
     label: "Negotiation window",
-    description: "How long each negotiation stays active before expiring.",
+    description: "How long the two sides have to agree.",
     unit: "minutes",
     multiplier: 60_000, // minutes → milliseconds (service uses ms arithmetic)
     min: 1,
@@ -31,8 +32,8 @@ const SETTINGS: SettingConfig[] = [
     key: "reset_cooldown",
     endpoint: "/system/reset-cooldown",
     field: "reset_cooldown",
-    label: "Password reset cooldown",
-    description: "Minimum time between activation / reset token requests.",
+    label: "Password reset wait",
+    description: "The shortest time between two reset requests from one person.",
     unit: "minutes",
     multiplier: 60, // minutes → seconds (service compares elapsed seconds)
     min: 0,
@@ -41,8 +42,8 @@ const SETTINGS: SettingConfig[] = [
     key: "job_start_window",
     endpoint: "/system/job-start-window",
     field: "job_start_window",
-    label: "Job start window",
-    description: "How close to shift start a no-show can be reported.",
+    label: "Booking window",
+    description: "How far ahead a shift can be posted.",
     unit: "days",
     multiplier: 1, // days → days (service converts days to ms internally)
     min: 1,
@@ -51,8 +52,8 @@ const SETTINGS: SettingConfig[] = [
     key: "availability_timeout",
     endpoint: "/system/availability-timeout",
     field: "availability_timeout",
-    label: "Availability timeout",
-    description: "Inactivity period after which a user is no longer discoverable.",
+    label: "Stay available for",
+    description: "How long someone stays visible to clinics after they were last active.",
     unit: "days",
     multiplier: 86_400, // days → seconds (service compares elapsed seconds)
     min: 1,
@@ -74,6 +75,29 @@ export default function AdminSettings() {
     Object.fromEntries(SETTINGS.map((s) => [s.key, { ...DEFAULT_STATE }]))
   );
 
+  // fill each field with the value the server is using now
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get("/system")
+      .then((res) => {
+        if (cancelled) return;
+        setStates((prev) =>
+          Object.fromEntries(
+            SETTINGS.map((s) => [
+              s.key,
+              { ...prev[s.key], value: String(res.data[s.field] / s.multiplier) },
+            ])
+          )
+        );
+      })
+      // the fields can still be filled in by hand
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   function updateState(key: string, patch: Partial<SettingState>) {
     setStates((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }));
   }
@@ -90,7 +114,7 @@ export default function AdminSettings() {
     try {
       await api.patch(cfg.endpoint, { [cfg.field]: nativeValue });
       updateState(cfg.key, { saving: false, saved: true, value: String(raw) });
-      // clear the "saved" checkmark after 2s
+      // clear the "saved" note after 2s
       setTimeout(() => updateState(cfg.key, { saved: false }), 2000);
     } catch (err) {
       updateState(cfg.key, {
@@ -103,25 +127,17 @@ export default function AdminSettings() {
   }
 
   return (
-    <div className="AdminSettings page-enter">
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Settings</h1>
-          <p className="page-subtitle">
-            Platform-wide timing rules. The server does not report current values, so each field
-            starts empty. Enter a new value and save it.
-          </p>
-        </div>
-      </header>
+    <div className="AdminSettings">
+      <PageHeader title="Settings" />
 
-      <ul className="row-list as-list">
+      <ul className="row-list">
         {SETTINGS.map((cfg) => {
           const s = states[cfg.key];
           const inputId = `as-${cfg.key}`;
           const errorId = `${inputId}-error`;
           return (
             <li key={cfg.key} className="as-row">
-              <div className="as-text">
+              <div>
                 <label htmlFor={inputId} className="as-label">
                   {cfg.label}
                 </label>
@@ -138,7 +154,6 @@ export default function AdminSettings() {
                     min={cfg.min}
                     step={1}
                     inputMode="numeric"
-                    placeholder={cfg.unit === "days" ? "e.g. 7" : "e.g. 15"}
                     value={s.value}
                     onChange={(e) =>
                       updateState(cfg.key, { value: e.target.value, error: "", saved: false })
@@ -151,33 +166,14 @@ export default function AdminSettings() {
                 </div>
                 <button
                   type="button"
-                  className="btn-primary as-save"
+                  className="btn-secondary as-save"
                   disabled={s.saving || !s.value}
                   onClick={() => handleSave(cfg)}
                 >
                   {s.saving ? "Saving…" : "Save"}
                 </button>
                 <span className="as-saved" role="status">
-                  {s.saved && (
-                    <>
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M5 12.5l4.5 4.5L19 7.5"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      Saved
-                    </>
-                  )}
+                  {s.saved && "Saved"}
                 </span>
               </div>
 

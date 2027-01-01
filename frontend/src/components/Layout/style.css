@@ -14,3 +14,9 @@
   padding-top: var(--space-8);
   padding-bottom: var(--space-16);
 }
+
+/* the landing map runs to the window's edges, so its top bar does too */
+.Layout-wide .navbar-inner {
+  max-width: none;
+  padding-inline: 20px 16px;
+}

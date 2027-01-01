@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import api from "../../../utils/api";
 import useDebounce from "../../../hooks/useDebounce";
+import PageHeader from "../../../components/PageHeader";
 import Pagination from "../../../components/Pagination";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import StatusBadge from "../../../components/StatusBadge";
-import SearchPill from "../../../components/SearchPill";
+import SearchField from "../../../components/SearchField";
 import ErrorBanner from "../../../components/ErrorBanner";
 import Select from "../../../components/Select";
-import "./style.css";
 
 interface Business {
   id: number;
@@ -37,7 +37,7 @@ export default function AdminBusinesses() {
   // per-row verify loading
   const [pendingId, setPendingId] = useState<number | null>(null);
 
-  const limit = 10;
+  const limit = 20;
   const debouncedKeyword = useDebounce(keyword, 300);
 
   // track previous filter values to detect changes and reset page atomically
@@ -120,49 +120,42 @@ export default function AdminBusinesses() {
   const totalPages = Math.ceil(count / limit);
 
   return (
-    <div className="AdminBusinesses page-enter">
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Clinics</h1>
-          <p className="page-subtitle" aria-live="polite">
-            {loading ? "Loading clinics…" : `${count} registered clinic${count !== 1 ? "s" : ""}`}
-          </p>
-        </div>
-      </header>
+    <div className="AdminBusinesses">
+      <PageHeader title="Clinics" meta={loading ? "" : count} />
 
       <div className="filter-bar" role="group" aria-label="Filter and sort clinics">
-        <SearchPill
+        <SearchField
           value={keyword}
           onChange={setKeyword}
           label="Search clinics"
-          placeholder="Search name, owner, email or phone"
+          placeholder="Name, owner, email or phone"
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Filter by activation"
           value={activatedFilter}
           onChange={setActivatedFilter}
           active={activatedFilter !== ""}
           options={[
-            { value: "", label: "Any activation" },
+            { value: "", label: "All accounts" },
             { value: "true", label: "Activated" },
             { value: "false", label: "Not activated" },
           ]}
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Filter by verification"
           value={verifiedFilter}
           onChange={setVerifiedFilter}
           active={verifiedFilter !== ""}
           options={[
-            { value: "", label: "Any verification" },
+            { value: "", label: "Verified and not" },
             { value: "true", label: "Verified" },
             { value: "false", label: "Unverified" },
           ]}
         />
         <Select
-          variant="pill"
+          variant="filter"
           label="Sort order"
           value={sortOrder}
           onChange={setSortOrder}
@@ -180,7 +173,7 @@ export default function AdminBusinesses() {
       ) : businesses.length === 0 ? (
         <div className="empty-state">
           <p className="empty-state-title">No clinics match these filters</p>
-          <p>Try a shorter search, or reset the activation and verification filters.</p>
+          <p>Try a shorter search, or clear the filters.</p>
         </div>
       ) : (
         <>
@@ -202,7 +195,7 @@ export default function AdminBusinesses() {
                 {businesses.map((biz) => (
                   <tr key={biz.id}>
                     <td className="cell-primary">
-                      <Link to={`/businesses/${biz.id}`} className="ab-link">
+                      <Link to={`/businesses/${biz.id}`} className="row-title-link">
                         {biz.business_name}
                       </Link>
                     </td>
@@ -212,14 +205,14 @@ export default function AdminBusinesses() {
                     </td>
                     <td data-label="Account">
                       {biz.activated ? (
-                        <StatusBadge tone="success">Activated</StatusBadge>
+                        <StatusBadge tone="plain">Activated</StatusBadge>
                       ) : (
                         <StatusBadge tone="pending">Not activated</StatusBadge>
                       )}
                     </td>
                     <td data-label="Verification">
                       {biz.verified ? (
-                        <StatusBadge tone="success">Verified</StatusBadge>
+                        <StatusBadge tone="plain">Verified</StatusBadge>
                       ) : (
                         <StatusBadge tone="pending">Unverified</StatusBadge>
                       )}
@@ -227,7 +220,7 @@ export default function AdminBusinesses() {
                     <td className="cell-actions">
                       <button
                         type="button"
-                        className="btn-secondary btn-sm ab-action"
+                        className="text-link"
                         disabled={pendingId === biz.id}
                         onClick={() => toggleVerify(biz)}
                         aria-label={`${biz.verified ? "Unverify" : "Verify"} ${biz.business_name}`}

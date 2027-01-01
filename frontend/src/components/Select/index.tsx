@@ -7,27 +7,27 @@ export interface SelectOption {
   label: string;
 }
 
-export type SelectVariant = "field" | "pill" | "search";
+export type SelectVariant = "field" | "filter";
 
 interface SelectProps {
   value: string;
   onChange: (value: string) => void;
   options: SelectOption[];
-  // field: a visible label above; search: a small label inside the field; pill: read by screen readers only
+  // field: a visible label above; filter: a small control whose label only screen readers get
   label: string;
   variant?: SelectVariant;
   id?: string;
   name?: string;
   disabled?: boolean;
   required?: boolean;
-  // pill: a doubled ink border once a filter is chosen
+  // filter: a stronger look once something is chosen
   active?: boolean;
   className?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 }
 
-const PANEL_GAP = 8;
+const PANEL_GAP = 4;
 const VIEWPORT_MARGIN = 16;
 // shows a sliver of the eighth option so a long list reads as scrollable
 const MAX_PANEL_HEIGHT = 328;
@@ -264,8 +264,8 @@ export default function Select({
   const chevron = (
     <svg
       className="Select-chevron"
-      width="12"
-      height="12"
+      width="10"
+      height="10"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -362,15 +362,10 @@ export default function Select({
           onKeyUp={(e) => e.key === " " && e.preventDefault()}
           onBlur={() => close()}
         >
-          {variant === "search" && (
-            <span id={labelId} className="Select-label" aria-hidden="true">
-              {label}
-            </span>
-          )}
           <span className="Select-value">{selected?.label ?? ""}</span>
           {chevron}
         </button>
-        {variant === "pill" && (
+        {variant === "filter" && (
           <span id={labelId} hidden>
             {label}
           </span>

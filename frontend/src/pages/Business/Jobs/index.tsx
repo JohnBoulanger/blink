@@ -5,11 +5,11 @@ import api from "../../../utils/api";
 import useDebounce from "../../../hooks/useDebounce";
 import Pagination from "../../../components/Pagination";
 import StatusBadge from "../../../components/StatusBadge";
-import Illustration from "../../../components/Illustration";
+import PageHeader from "../../../components/PageHeader";
+import LoadingSpinner from "../../../components/LoadingSpinner";
 import Select from "../../../components/Select";
-import { formatRate, formatShiftWhen } from "../../../utils/format";
+import { formatClockRange, formatDay, formatRate } from "../../../utils/format";
 import { JOB_STATUS, getStatus } from "../../../utils/status";
-import "./style.css";
 
 interface PositionType {
   id: number;
@@ -41,9 +41,9 @@ export default function BusinessJobs() {
   const [positionTypes, setPositionTypes] = useState<PositionType[]>([]);
   const [positionFilter, setPositionFilter] = useState("");
   const [statusFilters, setStatusFilters] = useState<string[]>(["open", "filled"]);
-  const [sortOrder, setSortOrder] = useState("desc");
+  const [sortOrder, setSortOrder] = useState("asc");
 
-  const limit = 10;
+  const limit = 20;
   const debouncedPosition = useDebounce(positionFilter, 200);
 
   // load position types for filter dropdown
@@ -115,16 +115,7 @@ export default function BusinessJobs() {
 
   let body: React.ReactNode;
   if (loading) {
-    body = (
-      <ul className="bjobs-list" aria-hidden="true">
-        {Array.from({ length: 5 }, (_, i) => (
-          <li key={i} className="bjobs-skeleton">
-            <span className="bjobs-skeleton-line bjobs-skeleton-line-wide" />
-            <span className="bjobs-skeleton-line" />
-          </li>
-        ))}
-      </ul>
-    );
+    body = <LoadingSpinner />;
   } else if (error) {
     body = (
       <p className="error-message" role="alert">
@@ -134,9 +125,8 @@ export default function BusinessJobs() {
   } else if (jobs.length === 0) {
     body = (
       <div className="empty-state">
-        <Illustration name="storefront" size={104} className="empty-illustration" />
         <p className="empty-state-title">No shifts match these filters</p>
-        <p>Pick other statuses above, or post a new shift for professionals to find.</p>
+        <p>Pick other statuses above, or post a new one.</p>
         <Link to="/business/jobs/new" className="btn-primary">
           Post a shift
         </Link>
@@ -145,115 +135,96 @@ export default function BusinessJobs() {
   } else {
     body = (
       <>
-        <ul className="bjobs-list">
-          {jobs.map((job) => {
-            const status = getStatus(JOB_STATUS, job.status);
-            return (
-              <li key={job.id}>
-                <Link to={`/business/jobs/${job.id}`} className="bjob-row">
-                  <span className="bjob-main">
-                    <span className="bjob-title">{job.position_type.name}</span>
-                    <span className="bjob-meta tabular">
-                      {formatShiftWhen(job.start_time, job.end_time)}
-                    </span>
-                  </span>
-                  <span className="bjob-worker">
-                    {job.worker ? (
-                      <>
-                        <span className="bjob-worker-label">Filled by </span>
-                        {job.worker.first_name} {job.worker.last_name}
-                      </>
-                    ) : (
-                      <span className="bjob-worker-none">No one hired yet</span>
-                    )}
-                  </span>
-                  <span className="bjob-rate tabular">
-                    {formatRate(job.salary_min, job.salary_max)}
-                    <span className="bjob-rate-unit"> /hr</span>
-                  </span>
-                  <span className="bjob-status">
-                    <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-                  </span>
-                  <svg
-                    className="bjob-chevron"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M9 6l6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="table-wrap">
+          <table className="table table-stack">
+            <thead>
+              <tr>
+                <th scope="col">Role</th>
+                <th scope="col">When</th>
+                <th scope="col">Rate</th>
+                <th scope="col">Filled by</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jobs.map((job) => {
+                const status = getStatus(JOB_STATUS, job.status);
+                return (
+                  <tr key={job.id}>
+                    <td className="cell-primary">
+                      <Link to={`/business/jobs/${job.id}`} className="row-title-link">
+                        {job.position_type.name}
+                      </Link>
+                    </td>
+                    <td data-label="When">
+                      {formatDay(job.start_time)}, {formatClockRange(job.start_time, job.end_time)}
+                    </td>
+                    <td data-label="Rate" className="tabular">
+                      {formatRate(job.salary_min, job.salary_max)}/hr
+                    </td>
+                    <td data-label="Filled by">
+                      {job.worker && `${job.worker.first_name} ${job.worker.last_name}`}
+                    </td>
+                    <td data-label="Status">
+                      <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
       </>
     );
   }
 
   return (
-    <div className="BusinessJobs page-enter">
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Your shifts</h1>
-          <p className="page-subtitle" aria-live="polite">
-            {loading ? "Loading shifts…" : `${count} shift${count !== 1 ? "s" : ""}`}
-          </p>
-        </div>
-        <Link to="/business/jobs/new" className="btn-primary">
-          Post a shift
-        </Link>
-      </header>
+    <div className="BusinessJobs">
+      <PageHeader
+        title="Your shifts"
+        meta={loading ? "" : count}
+        actions={
+          <Link to="/business/jobs/new" className="btn-primary">
+            Post a shift
+          </Link>
+        }
+      />
 
-      {/* filter / sort controls */}
-      <div className="bjobs-controls">
-        <div className="bjobs-status-filters" role="group" aria-label="Show statuses">
-          {ALL_STATUSES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="chip"
-              aria-pressed={statusFilters.includes(s)}
-              onClick={() => toggleStatus(s)}
-            >
-              {getStatus(JOB_STATUS, s).label}
-            </button>
-          ))}
-        </div>
-
-        <div className="bjobs-sort-row" role="group" aria-label="Filter and sort shifts">
-          <Select
-            variant="pill"
-            label="Position type"
-            value={positionFilter}
-            onChange={setPositionFilter}
-            active={positionFilter !== ""}
-            options={[
-              { value: "", label: "All position types" },
-              ...positionTypes.map((pt) => ({ value: String(pt.id), label: pt.name })),
-            ]}
-          />
-
-          <Select
-            variant="pill"
-            label="Sort order"
-            value={sortOrder}
-            onChange={setSortOrder}
-            options={[
-              { value: "asc", label: "Soonest first" },
-              { value: "desc", label: "Latest first" },
-            ]}
-          />
-        </div>
+      <div className="filter-bar" role="group" aria-label="Filter and sort shifts">
+        {ALL_STATUSES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="chip"
+            aria-pressed={statusFilters.includes(s)}
+            onClick={() => toggleStatus(s)}
+          >
+            {getStatus(JOB_STATUS, s).label}
+          </button>
+        ))}
+        <span className="filter-gap" />
+        <Select
+          variant="filter"
+          label="Role"
+          value={positionFilter}
+          onChange={setPositionFilter}
+          active={positionFilter !== ""}
+          options={[
+            { value: "", label: "All roles" },
+            ...positionTypes.map((pt) => ({ value: String(pt.id), label: pt.name })),
+          ]}
+        />
+        <Select
+          variant="filter"
+          label="Sort order"
+          value={sortOrder}
+          onChange={setSortOrder}
+          options={[
+            { value: "asc", label: "Soonest first" },
+            { value: "desc", label: "Latest first" },
+          ]}
+        />
       </div>
 
       <div aria-busy={loading}>{body}</div>

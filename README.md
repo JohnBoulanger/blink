@@ -2,25 +2,26 @@
 
 **Clinics and eye care pros, matched in the blink of an eye.**
 
-Blink is a full-stack staffing platform for optometry. Clinics post short-notice shifts, verified eye care professionals raise a hand, and when interest is mutual both sides get one live, 15-minute negotiation room to agree on the rate. If both accept, the shift is filled.
+Blink fills last-minute shifts at optometry clinics. A clinic posts the role, the hours and a pay range. When a professional and a clinic are both interested, they get a live chat and 15 minutes to agree. If both accept, the shift is booked.
 
-![Blink home page: shift search, open shifts and a map of rates](docs/screenshots/blink-home.png)
+![Blink home page: open shifts on a map of Toronto](docs/screenshots/blink-home.png)
 
-## Highlights
+The parts worth a look:
 
-- **Real-time negotiation.** Mutual interest opens a Socket.IO chat with a shared 15-minute clock, shown as 15 dots that fade one per minute. Both sides accept or decline, and the shift fills the moment both accept.
-- **Credential verification.** Professionals upload documents per position; an admin reviews each one before clinics can see that professional.
-- **Map-first shift search.** Photo cards beside a Mapbox map with price pills, clustering, and hover sync between cards and pins.
-- **Three roles, one app.** Professional, clinic and admin dashboards, each with one-click demo sign-in.
-- **A considered design system.** Iris and Sky palette, eight line illustrations, a logo that blinks, and eye-chart lettering in a few quiet places. See [DESIGN.md](DESIGN.md).
+- **The negotiation.** A Socket.IO room shared by both sides, with a server-side 15-minute clock drawn as 15 dots. The shift fills when both accept.
+- **The shift board.** Open shifts grouped by day, with each shift's hours drawn on one track, next to a map that follows the row you point at.
+- **Credential review.** Professionals upload a certificate per position, and an admin approves it before they can take those shifts.
+- **Three roles.** Professional, clinic and admin, each with its own screens and a one-click demo sign-in.
 
-![Shift search with photo cards, filters and the map](docs/screenshots/blink-shift-search.jpg)
+[DESIGN.md](DESIGN.md) has the design rules.
 
-![A live negotiation: chat, deal card and the 15-dot timer](docs/screenshots/blink-negotiation.png)
+![Finding a shift: the board and the map](docs/screenshots/blink-shift-search.jpg)
+
+![A live negotiation with the chat, the terms and the timer](docs/screenshots/blink-negotiation.png)
 
 ## Try the demo
 
-Run it locally (below), open the home page and pick **a professional**, **a clinic** or **an admin**. The seed script creates these accounts; every password is `123123`.
+Run it locally (below), open the home page and pick one of the three sample accounts. The seed script creates these accounts; every password is `123123`.
 
 | Role | Email |
 |------|-------|
@@ -33,8 +34,8 @@ The clinics are fictional seed data with Toronto street addresses. Demo data res
 ## Features
 
 ### Professionals
-- Find shifts by position type and start date, on a list or the map
-- Raise a hand with "I'm interested" and track interests, invitations and work history
+- Find shifts by role, in a list or on the map
+- Mark a shift as interested and track interests, invitations and work history
 - Upload credential documents per position and follow their review status
 - Negotiate in a live chat room with a shared 15-minute clock
 
@@ -46,7 +47,7 @@ The clinics are fictional seed data with Toronto street addresses. Demo data res
 ### Admins
 - Review and approve or reject credential documents
 - Verify clinics, suspend users and manage position types
-- Configure system settings: negotiation window, reset cooldown, job start window and availability timeout
+- Configure system settings: negotiation window, reset cooldown, booking window and how long people stay available
 
 ### Public
 - A clinic directory with search, sort and a map
@@ -67,7 +68,7 @@ The clinics are fictional seed data with Toronto street addresses. Demo data res
 | Auth | JWT |
 | Validation and security | Zod, Helmet, express-rate-limit |
 | Maps | Mapbox GL JS with the Mapbox Standard style; MapLibre GL JS with OpenFreeMap tiles as a keyless fallback |
-| Type | Schibsted Grotesk and Inter (self-hosted with Fontsource), Optician Sans for eye-chart lettering |
+| Type | Schibsted Grotesk (self-hosted with Fontsource), Optician Sans for eye-chart lettering |
 
 ## Getting started
 
@@ -136,7 +137,7 @@ cd frontend && npx tsc -b && npx vite build
 ```
 .
 ├── backend/
-│   ├── prisma/          # schema and seed data
+│   ├── prisma/          # schema and demo data
 │   ├── src/
 │   │   ├── config/      # environment configuration
 │   │   ├── controllers/ # route handlers
@@ -149,7 +150,7 @@ cd frontend && npx tsc -b && npx vite build
 │   ├── public/          # favicon and clinic photos
 │   └── src/
 │       ├── assets/      # self-hosted fonts
-│       ├── components/  # shared UI: Logo, Select, ClinicMap, Illustration, ...
+│       ├── components/  # shared UI: Logo, Select, ClinicMap, ShiftBoard, ...
 │       ├── contexts/    # auth and negotiation providers
 │       ├── hooks/
 │       ├── pages/       # pages by role: Public, Auth, Regular, Business, Admin
@@ -170,11 +171,11 @@ cd frontend && npx tsc -b && npx vite build
 ## Credits
 
 ### Fonts
-- [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk) and [Inter](https://rsms.me/inter/), self-hosted with Fontsource.
+- [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), self-hosted with Fontsource.
 - [Optician Sans](https://github.com/anewtypeofinterference/Optician-Sans) by ANTI Hamar and Fábio Duarte Martins, a typeface rebuilt from historical eye-chart letters. Used under the SIL Open Font License 1.1 (`frontend/src/assets/fonts/OFL.txt`).
 
 ### Maps
-Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, styled by [Mapbox](https://www.mapbox.com/), with [OpenFreeMap](https://openfreemap.org/) as the fallback.
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, drawn with [Mapbox](https://www.mapbox.com/) or, without a token, with [OpenFreeMap](https://openfreemap.org/) tiles.
 
 ### Photos
 The clinic photos in `frontend/public/photos/clinics/` are illustrative stock photos of optical shop fronts, windows and signs from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license). Each seeded clinic has one fixed photo, cropped to 4:3. The clinics are fictional, and the photos do not show the buildings at their addresses.
@@ -199,7 +200,7 @@ The clinic photos in `frontend/public/photos/clinics/` are illustrative stock ph
 
 ## Background
 
-Blink began as DentaLink, a dental staffing platform built for a University of Toronto web programming course (CSC309). It was later adapted to optometry, then rebuilt with a new brand, design system and map-first search.
+Blink began as DentaLink, a dental staffing platform built for a University of Toronto web programming course (CSC309). It was later adapted to optometry, then redesigned.
 
 ## License
 

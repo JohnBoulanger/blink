@@ -1,0 +1,156 @@
+/* the map fills the first screen and the panel floats over its left edge */
+.MapHome {
+  position: relative;
+  height: calc(100vh - var(--topbar-height));
+  height: calc(100svh - var(--topbar-height));
+  min-height: 600px;
+  max-height: 1100px;
+}
+
+.map-home-map {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.map-home-panel {
+  position: absolute;
+  inset-block: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  width: 448px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.map-home-intro {
+  padding: 24px 24px 20px;
+}
+
+.map-home-intro h1 {
+  font-size: 1.875rem;
+  line-height: 1.14;
+  letter-spacing: var(--tracking-display);
+}
+
+.map-home-intro p {
+  margin-top: var(--space-3);
+  font-size: var(--text-lg);
+  color: var(--color-text-secondary);
+}
+
+.map-home-shifts {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--color-border);
+}
+
+.map-home-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding-inline: 24px 16px;
+  background: var(--color-surface);
+}
+
+.map-home-bar h2 {
+  font-size: var(--text-lg);
+}
+
+.map-home-shifts .ShiftBoard {
+  --board-gutter: 24px;
+}
+
+.map-home-shifts .board-day-head {
+  top: 48px;
+}
+
+.map-home-shifts .empty-state {
+  padding-inline: 24px;
+}
+
+.map-home-demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 12px 16px 12px 24px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.map-home-accounts {
+  display: flex;
+  gap: 6px;
+}
+
+/* phones: words, then the map, then the shifts, in the page's own flow */
+@media (max-width: 900px) {
+  .MapHome {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .map-home-panel {
+    display: contents;
+  }
+
+  .map-home-intro {
+    order: 1;
+    padding: 28px var(--container-gutter) 16px;
+  }
+
+  .map-home-demo {
+    order: 2;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding: 0 var(--container-gutter) 24px;
+    border-top: 0;
+  }
+
+  .map-home-accounts > * {
+    flex: 1;
+  }
+
+  .map-home-map {
+    position: relative;
+    inset: auto;
+    order: 3;
+    height: 340px;
+  }
+
+  .map-home-shifts {
+    order: 4;
+    overflow: visible;
+    border-top: 0;
+  }
+
+  .map-home-bar {
+    top: var(--topbar-height);
+    height: 56px;
+    padding-inline: var(--container-gutter);
+  }
+
+  .map-home-shifts .ShiftBoard {
+    --board-gutter: var(--container-gutter);
+  }
+
+  .map-home-shifts .board-day-head {
+    top: calc(var(--topbar-height) + 56px);
+  }
+}

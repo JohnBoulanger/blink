@@ -5,7 +5,6 @@ interface CountdownTimerProps {
   label?: string;
   // seconds at or below which the timer turns urgent
   urgentAt?: number;
-  size?: "md" | "lg";
   // length of the whole window, one dot per minute
   totalSeconds?: number;
   // the clock no longer runs, so the current minute stops pulsing
@@ -16,7 +15,6 @@ export default function CountdownTimer({
   seconds,
   label,
   urgentAt = 120,
-  size = "md",
   totalSeconds = 15 * 60,
   stopped = false,
 }: CountdownTimerProps) {
@@ -24,7 +22,7 @@ export default function CountdownTimer({
   const totalMinutes = Math.max(1, Math.round(totalSeconds / 60));
   const minutesLeft = Math.min(totalMinutes, Math.ceil(safe / 60));
   const urgent = safe > 0 && safe <= urgentAt;
-  const classes = ["CountdownTimer", `CountdownTimer-${size}`];
+  const classes = ["CountdownTimer"];
   if (urgent) classes.push("CountdownTimer-urgent");
   if (stopped) classes.push("CountdownTimer-stopped");
 

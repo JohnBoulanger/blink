@@ -8,7 +8,7 @@ export default function NotFound() {
   const backTo = role === "regular" ? "/jobs" : "/";
 
   return (
-    <div className="NotFound page-enter">
+    <div className="NotFound">
       <div className="nf-chart" aria-hidden="true">
         <span className="nf-line nf-line-1">4</span>
         <span className="nf-line nf-line-2">0 4</span>
@@ -16,7 +16,6 @@ export default function NotFound() {
         <span className="nf-line nf-line-4">N O T F O U N D</span>
         <span className="nf-line nf-line-5">L O O K I N G E L S E W H E R E</span>
       </div>
-      <span className="nf-rule" aria-hidden="true" />
       <h1>
         <span className="visually-hidden">Page not found. </span>This page is out of focus.
       </h1>

@@ -4,7 +4,7 @@ import type { MapEngine } from "../engine";
 
 const STYLE_URL = "mapbox://styles/mapbox/standard";
 
-// mapbox standard config: a flat, calm daytime map where the price pills stay the loudest thing
+// mapbox standard config: a flat daytime map where the pins stay the loudest thing
 const BASEMAP_CONFIG = {
   lightPreset: "day",
   showPointOfInterestLabels: false,
@@ -18,19 +18,19 @@ const BASEMAP_CONFIG = {
   show3dLandmarks: false,
   show3dFacades: false,
   showAdminBoundaries: false,
-  // neutral land and quiet roads, a natural soft green for parks, a clear pale blue for water
-  colorLand: "hsl(40, 14%, 97%)",
-  colorBuildings: "hsl(40, 10%, 94%)",
-  colorCommercial: "hsl(40, 14%, 95%)",
-  colorEducation: "hsl(40, 14%, 95%)",
-  colorMedical: "hsl(40, 14%, 95%)",
-  colorIndustrial: "hsl(220, 8%, 94%)",
-  colorGreenspace: "hsl(110, 30%, 87%)",
-  colorWater: "hsl(205, 58%, 86%)",
-  colorRoads: "hsl(220, 8%, 88%)",
-  colorTrunks: "hsl(220, 7%, 84%)",
-  colorMotorways: "hsl(220, 7%, 81%)",
-  colorRoadLabels: "hsl(220, 6%, 40%)",
+  // the same palette as basemap.ts, so the map looks alike with and without a token
+  colorLand: "#f7f5ec",
+  colorBuildings: "#ece9df",
+  colorCommercial: "#fbeed5",
+  colorEducation: "#f3ead8",
+  colorMedical: "#fbe3e1",
+  colorIndustrial: "#efeee8",
+  colorGreenspace: "#c9e8b1",
+  colorWater: "#8fdaf5",
+  colorRoads: "#e1e2e5",
+  colorTrunks: "#cdd0d5",
+  colorMotorways: "#b4b8c0",
+  colorRoadLabels: "#5d6068",
 };
 
 export function createEngine(accessToken: string): MapEngine {

@@ -1,0 +1,90 @@
+/* spans the full width of the page column and stays put while the page scrolls */
+.PageHeader {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: var(--topbar-height);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ph-lead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.PageHeader h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-lg);
+}
+
+.ph-crumbs {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.ph-crumb {
+  color: var(--color-text-secondary);
+}
+
+.ph-crumb:hover {
+  color: var(--color-ink);
+}
+
+.ph-slash {
+  color: var(--color-border-strong);
+}
+
+.ph-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.ph-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* phones already have the site bar on top, so this one scrolls away */
+@media (max-width: 768px) {
+  .PageHeader {
+    position: static;
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: var(--space-3);
+  }
+
+  .ph-lead {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .PageHeader h1 {
+    font-size: var(--text-xl);
+    white-space: normal;
+  }
+
+  .ph-meta {
+    margin-left: 0;
+    white-space: normal;
+  }
+}

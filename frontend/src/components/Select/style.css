@@ -12,7 +12,6 @@
   gap: var(--space-2);
   width: 100%;
   min-width: 0;
-  font-family: var(--font-body);
   color: var(--color-ink);
   text-align: left;
   cursor: pointer;
@@ -32,7 +31,7 @@
 
 .Select-chevron {
   flex-shrink: 0;
-  color: var(--color-ink);
+  color: var(--color-text-secondary);
   transition: transform 0.15s var(--ease-out);
 }
 
@@ -56,7 +55,7 @@
 /* field: the form input look */
 .Select-field .Select-trigger {
   min-height: var(--control-height);
-  padding: 10px 14px;
+  padding: 7px 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
@@ -90,67 +89,32 @@
   color: var(--color-text-muted);
 }
 
-/* pill: the filter chip look */
-.Select-pill {
+/* filter: a small control for filter rows */
+.Select-filter {
   display: inline-flex;
 }
 
-.Select-pill .Select-trigger {
+.Select-filter .Select-trigger {
   width: auto;
-  max-width: 280px;
-  min-height: var(--control-height);
-  padding: 0 16px 0 18px;
+  max-width: 260px;
+  min-height: var(--button-height);
+  padding: 0 10px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-control);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.25;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
-.Select-pill .Select-trigger:hover:not(:disabled),
-.Select-pill.is-open .Select-trigger {
-  border-color: var(--color-ink);
+.Select-filter .Select-trigger:hover:not(:disabled),
+.Select-filter.is-open .Select-trigger {
+  background: var(--color-surface-subtle);
 }
 
-.Select-pill .Select-trigger.is-set {
-  border-color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px var(--color-ink);
-}
-
-/* search: a caption and a value inside the landing search pill */
-.Select-search .Select-trigger {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  column-gap: var(--space-3);
-  row-gap: 2px;
-  align-content: center;
-  background: transparent;
-}
-
-.Select-search .Select-label {
-  grid-column: 1;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--color-ink);
-}
-
-.Select-search .Select-value {
-  grid-column: 1;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-
-.Select-search .Select-chevron {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
+.Select-filter .Select-trigger.is-set {
+  background: var(--color-surface-muted);
+  font-weight: 500;
 }
 
 /* the floating list */
@@ -163,7 +127,7 @@
   max-width: min(360px, calc(100vw - 32px));
   max-height: 328px;
   margin: 0;
-  padding: 6px;
+  padding: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
@@ -180,10 +144,6 @@
   transform-origin: bottom center;
 }
 
-.Select-list-search {
-  max-width: min(420px, calc(100vw - 32px));
-}
-
 .Select-list-field {
   max-width: calc(100vw - 32px);
 }
@@ -192,10 +152,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  font-size: var(--text-md);
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--color-ink);
   cursor: pointer;
@@ -207,7 +166,7 @@
 }
 
 .Select-option[aria-selected="true"] {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .Select-option-label {
@@ -217,7 +176,7 @@
 
 .Select-check {
   flex-shrink: 0;
-  color: var(--color-brand);
+  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -235,6 +194,7 @@
 
 @media (max-width: 768px) {
   .Select-option {
-    font-size: var(--text-base);
+    min-height: 44px;
+    font-size: 1rem;
   }
 }

@@ -1,152 +1,52 @@
-/* credential review: a table of requests; a row opens its review panel in place */
-
-/* decorative eye-chart badge beside the heading */
-.aq-chart {
-  align-self: center;
-}
-
-@media (max-width: 599px) {
-  .aq-chart {
-    display: none;
-  }
-}
-
-.aq-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-6);
-}
-
 .aq-status-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 2px;
 }
 
-.aq-toggle {
-  min-width: 76px;
+/* an open request reads as one block with its row */
+.aq-table .aq-row-open td,
+.aq-table .aq-detail-row td {
+  background: var(--color-surface-subtle);
 }
 
-.aq-table tbody tr.aq-row-open td {
+.aq-table .aq-row-open td {
   border-bottom-color: transparent;
-}
-
-/* the open review panel */
-.aq-table td[colspan] {
-  padding: 0 0 var(--space-5);
 }
 
 .aq-review {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
-  gap: var(--space-6) var(--space-8);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-subtle);
-  font-size: var(--text-sm);
-  font-variant-numeric: normal;
-}
-
-.aq-review-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-6) var(--space-12);
+  padding-block: var(--space-1) var(--space-5);
 }
 
 .aq-review .detail-list > div {
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: 88px minmax(0, 1fr);
+  padding-block: 5px;
+  border-bottom: 0;
+  font-size: var(--text-sm);
 }
 
-.aq-sub {
-  display: block;
-  color: var(--color-text-secondary);
-}
-
-.aq-bio {
-  max-width: 60ch;
-  color: var(--color-text-secondary);
-}
-
-/* the credential document: a plain row over a hairline */
-.aq-doc {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.aq-doc-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  color: var(--color-text-secondary);
-}
-
-.aq-doc-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.aq-doc-title {
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.aq-doc-link {
-  align-self: flex-start;
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.aq-doc-link:hover {
-  color: var(--color-ink);
-  text-decoration-thickness: 2px;
-}
-
-.aq-doc-empty {
-  color: var(--color-text-secondary);
-}
-
-/* approve or reject */
 .aq-decision {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .aq-decision .error-message {
-  margin-bottom: 0;
-}
-
-.aq-optional {
-  font-weight: 400;
-  color: var(--color-text-secondary);
+  margin: 0;
 }
 
 .aq-decision textarea {
-  min-height: 88px;
+  min-height: 72px;
 }
 
 .aq-decision-btns {
   display: flex;
-  justify-content: flex-end;
   gap: var(--space-2);
 }
 
-.aq-decision-btns button {
-  min-height: 44px;
-  min-width: 112px;
-}
-
 .aq-decided {
-  align-self: start;
   color: var(--color-text-secondary);
 }
 
@@ -157,38 +57,22 @@
 }
 
 @media (max-width: 768px) {
-  .aq-status-filters {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--container-gutter) * -1);
-    padding: 2px var(--container-gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
+  .aq-table .aq-row-open {
+    border-bottom: 0;
+    background: var(--color-surface-subtle);
   }
 
-  .aq-status-filters .chip {
-    flex-shrink: 0;
-    min-height: 44px;
-  }
-
-  .table-stack.aq-table tr.aq-detail-row {
+  .aq-table .aq-detail-row {
     padding-top: 0;
+    background: var(--color-surface-subtle);
   }
 
-  .table-stack.aq-table td[colspan] {
+  .aq-table td[colspan] {
     display: block;
-    padding: 0;
     text-align: left;
   }
 
-  .aq-review {
-    padding: var(--space-4);
-  }
-
   .aq-review .detail-list > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .aq-decision-btns button {
-    flex: 1;
+    grid-template-columns: 88px minmax(0, 1fr);
   }
 }

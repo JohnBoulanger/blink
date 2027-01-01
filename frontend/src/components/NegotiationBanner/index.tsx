@@ -18,7 +18,7 @@ export default function NegotiationBanner({
     <div className="NegotiationBanner">
       <StatusBadge tone="live">Live negotiation</StatusBadge>
       <span className="negotiation-banner-text">{text}</span>
-      <Link to={to} className="btn-primary btn-sm">
+      <Link to={to} className="btn-primary">
         {action}
       </Link>
     </div>

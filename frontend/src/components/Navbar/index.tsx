@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext/AuthContext";
-import { useNegotiation } from "../../contexts/NegotiationContext/NegotiationContext";
-import { getRoleHome, getRoleLabel, getRoleLinks } from "../../utils/navLinks";
+import useAccount from "../../hooks/useAccount";
+import { getRoleHome, getRoleLabel } from "../../utils/navLinks";
+import AccountMenu from "../AccountMenu";
+import Avatar from "../Avatar";
 import Logo from "../Logo";
+import RoleNav from "../RoleNav";
 import "./style.css";
 
 interface NavbarProps {
@@ -13,34 +16,17 @@ interface NavbarProps {
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function Navbar({ variant = "public" }: NavbarProps) {
-  const { isAuthenticated, role, user, logout } = useAuth();
-  const { hasActiveNeg } = useNegotiation();
+  const { isAuthenticated, role, logout } = useAuth();
+  const { displayName, profilePath } = useAccount();
   const location = useLocation();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
   // the drawer stays open only on the route it was opened on, so navigation closes it
   const [drawerOpenAt, setDrawerOpenAt] = useState<string | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const pillRef = useRef<HTMLButtonElement>(null);
 
   const routeKey = location.pathname + location.hash;
   const drawerOpen = drawerOpenAt === routeKey;
-
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || "";
-  const displayName = user
-    ? role === "business"
-      ? (user.business_name as string) || ""
-      : role === "admin"
-        ? "Admin"
-        : (user.first_name as string) || ""
-    : "";
-  const avatarUrl = user?.avatar ? `${backendUrl}${user.avatar}` : "";
-  const profilePath =
-    role === "business" ? "/business/profile" : role === "admin" ? "/admin/users" : "/profile";
-  const roleLinks = getRoleLinks(role);
 
   // lock page scroll and move focus into the drawer while it is open
   useEffect(() => {
@@ -53,32 +39,12 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
     };
   }, [drawerOpen]);
 
-  // close the account menu on an outside click
-  useEffect(() => {
-    if (!menuOpen) return;
-    function handlePointer(e: PointerEvent) {
-      const target = e.target as Node;
-      if (menuRef.current?.contains(target) || pillRef.current?.contains(target)) return;
-      setMenuOpen(false);
-      setConfirmSignOut(false);
-    }
-    document.addEventListener("pointerdown", handlePointer);
-    return () => document.removeEventListener("pointerdown", handlePointer);
-  }, [menuOpen]);
-
-  function closeMenu(returnFocus = false) {
-    setMenuOpen(false);
-    setConfirmSignOut(false);
-    if (returnFocus) pillRef.current?.focus();
-  }
-
   function closeDrawer(returnFocus = true) {
     setDrawerOpenAt(null);
     if (returnFocus) toggleRef.current?.focus();
   }
 
   function handleLogout() {
-    closeMenu();
     setDrawerOpenAt(null);
     logout();
     // defer navigation so react flushes auth state before the route change
@@ -93,17 +59,7 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
       navigate(`/#${id}`);
       return;
     }
-    const target = document.getElementById(id);
-    if (!target) return;
-    target.scrollIntoView({ block: id === "demo" ? "center" : "start" });
-    if (id === "demo") target.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-  }
-
-  function handleMenuKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      closeMenu(true);
-    }
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
   }
 
   // keep tab focus inside the drawer and close it on escape
@@ -127,92 +83,13 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
     }
   }
 
-  const avatar = avatarUrl ? (
-    <img src={avatarUrl} alt="" className="nav-avatar" />
-  ) : (
-    <span className="nav-avatar nav-avatar-placeholder" aria-hidden="true">
-      {displayName.charAt(0).toUpperCase() || "?"}
-    </span>
-  );
-
-  const userSection = (
-    <div className="nav-user-section" onKeyDown={handleMenuKeyDown}>
-      <button
-        ref={pillRef}
-        type="button"
-        className="nav-user-pill"
-        aria-expanded={menuOpen}
-        aria-haspopup="true"
-        aria-controls="nav-account-menu"
-        onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
-      >
-        {avatar}
-        <span className="nav-user-name">{displayName}</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M6 9l6 6 6-6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      {menuOpen && (
-        <div ref={menuRef} id="nav-account-menu" className="nav-account-menu">
-          {confirmSignOut ? (
-            <div className="nav-confirm" role="group" aria-label="Confirm sign out">
-              <p>Sign out of Blink?</p>
-              <div className="nav-confirm-actions">
-                <button
-                  type="button"
-                  className="btn-secondary btn-sm"
-                  onClick={() => setConfirmSignOut(false)}
-                >
-                  Cancel
-                </button>
-                <button type="button" className="btn-primary btn-sm" onClick={handleLogout}>
-                  Sign out
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="nav-account-head">
-                <span className="nav-user-name">{displayName}</span>
-                <span className="nav-user-role">{getRoleLabel(role)}</span>
-              </div>
-              {variant === "public" && (
-                <Link to={getRoleHome(role)} className="nav-menu-item" onClick={() => closeMenu()}>
-                  Dashboard
-                </Link>
-              )}
-              <Link to={profilePath} className="nav-menu-item" onClick={() => closeMenu()}>
-                {role === "admin" ? "Users" : "Profile"}
-              </Link>
-              <button
-                type="button"
-                className="nav-menu-item"
-                onClick={() => setConfirmSignOut(true)}
-              >
-                Sign out
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  );
-
   return (
     <header className={`Navbar Navbar-${variant}`}>
       <div className={variant === "public" ? "container navbar-inner" : "navbar-inner"}>
-        <div className="nav-start">
-          <Logo to="/" />
-        </div>
+        <Logo to="/" size={26} />
 
         {variant === "public" && (
-          <nav className="nav-centre" aria-label="Main">
+          <nav className="nav-links" aria-label="Main">
             <NavLink to="/businesses" className="nav-link">
               Clinics
             </NavLink>
@@ -233,24 +110,15 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
                 <NavLink to="/login" className="nav-link">
                   Sign in
                 </NavLink>
-                <a href="/#demo" className="btn-primary" onClick={(e) => goToSection(e, "demo")}>
-                  Try the demo
-                </a>
+                <Link to="/register" className="btn-secondary">
+                  Create account
+                </Link>
               </>
             )}
-            {isAuthenticated && userSection}
+            {isAuthenticated && <AccountMenu dashboardLink={variant === "public"} />}
           </div>
 
           <div className="nav-mobile">
-            {variant === "public" && !isAuthenticated && (
-              <a
-                href="/#demo"
-                className="btn-primary btn-sm"
-                onClick={(e) => goToSection(e, "demo")}
-              >
-                Try the demo
-              </a>
-            )}
             <button
               ref={toggleRef}
               type="button"
@@ -307,24 +175,7 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
             {variant === "app" && isAuthenticated ? (
               <>
                 <nav className="nav-drawer-links" aria-label={`${getRoleLabel(role)} navigation`}>
-                  {roleLinks.map((link) => (
-                    <NavLink
-                      key={link.to}
-                      to={link.to}
-                      end={link.end}
-                      className="nav-drawer-link"
-                      onClick={() => setDrawerOpenAt(null)}
-                    >
-                      {link.label}
-                      {link.negotiation && hasActiveNeg && (
-                        <span className="nav-live">
-                          <span className="nav-live-dot" aria-hidden="true" />
-                          Live
-                          <span className="visually-hidden"> negotiation in progress</span>
-                        </span>
-                      )}
-                    </NavLink>
-                  ))}
+                  <RoleNav onNavigate={() => setDrawerOpenAt(null)} />
                 </nav>
                 <div className="nav-drawer-account">
                   <Link
@@ -332,10 +183,10 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
                     className="nav-drawer-identity"
                     onClick={() => setDrawerOpenAt(null)}
                   >
-                    {avatar}
+                    <Avatar />
                     <span>
-                      <span className="nav-user-name">{displayName}</span>
-                      <span className="nav-user-role">{getRoleLabel(role)}</span>
+                      <span className="nav-drawer-name">{displayName}</span>
+                      <span className="nav-drawer-role">{getRoleLabel(role)}</span>
                     </span>
                   </Link>
                   <button
@@ -364,24 +215,6 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
                   >
                     How it works
                   </a>
-                  {!isAuthenticated && (
-                    <>
-                      <NavLink
-                        to="/login"
-                        className="nav-drawer-link"
-                        onClick={() => setDrawerOpenAt(null)}
-                      >
-                        Sign in
-                      </NavLink>
-                      <NavLink
-                        to="/register"
-                        className="nav-drawer-link"
-                        onClick={() => setDrawerOpenAt(null)}
-                      >
-                        Register
-                      </NavLink>
-                    </>
-                  )}
                 </nav>
                 <div className="nav-drawer-account">
                   {isAuthenticated ? (
@@ -402,13 +235,22 @@ export default function Navbar({ variant = "public" }: NavbarProps) {
                       </button>
                     </>
                   ) : (
-                    <a
-                      href="/#demo"
-                      className="btn-primary nav-drawer-btn"
-                      onClick={(e) => goToSection(e, "demo")}
-                    >
-                      Try the demo
-                    </a>
+                    <>
+                      <Link
+                        to="/login"
+                        className="btn-primary nav-drawer-btn"
+                        onClick={() => setDrawerOpenAt(null)}
+                      >
+                        Sign in
+                      </Link>
+                      <Link
+                        to="/register"
+                        className="btn-secondary nav-drawer-btn"
+                        onClick={() => setDrawerOpenAt(null)}
+                      >
+                        Create account
+                      </Link>
+                    </>
                   )}
                 </div>
               </>

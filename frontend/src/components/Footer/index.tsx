@@ -1,38 +1,28 @@
-import { Link } from "react-router-dom";
-import ChartWordmark from "../ChartWordmark";
 import "./style.css";
+
+const REPO = "https://github.com/JohnBoulanger/blink";
 
 export default function Footer() {
   return (
     <footer className="Footer">
       <div className="container footer-inner">
-        <Link to="/" className="footer-signoff" aria-label="Blink home">
-          <ChartWordmark />
-        </Link>
-        <div className="footer-row">
-          <p className="footer-credit">Built by John Boulanger</p>
-          <div className="footer-notes">
-            <p>Demo data resets when the server restarts.</p>
-            <p>
-              Clinic photos are illustrative, from Unsplash.{" "}
-              <a
-                href="https://github.com/JohnBoulanger/blink#photo-credits"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Photo credits
-              </a>
-            </p>
-          </div>
+        <p>
+          Built by John Boulanger. The clinics, people, photos and shifts are samples, and they
+          reset when the server restarts.
+        </p>
+        <nav className="footer-links" aria-label="Footer">
           <a
-            className="footer-link"
-            href="https://github.com/JohnBoulanger/blink"
+            href={`${REPO}#photo-credits`}
             target="_blank"
             rel="noreferrer"
+            className="footer-link"
           >
+            Photo credits
+          </a>
+          <a href={REPO} target="_blank" rel="noreferrer" className="footer-link">
             Source on GitHub
           </a>
-        </div>
+        </nav>
       </div>
     </footer>
   );

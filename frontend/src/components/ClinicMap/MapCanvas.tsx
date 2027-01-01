@@ -48,9 +48,9 @@ function sameSpot(a: MapPin, b: MapPin) {
   return a.lat === b.lat && a.lon === b.lon;
 }
 
-// a cluster bubble is wider than the grouping radius, so these sizes catch overlaps it misses
-const CLUSTER_WIDTH = 88;
-const MARKER_HEIGHT = 34;
+// a cluster pin can be wider than the grouping radius, so these sizes catch overlaps it misses
+const CLUSTER_WIDTH = 36;
+const MARKER_HEIGHT = 32;
 
 function centre(members: MapPin[]) {
   return {
@@ -151,9 +151,9 @@ export default function MapCanvas({
     fitPaddingRef.current = fitPadding;
   }, [pins, fitPadding]);
 
-  const radius = variant === "price" ? 44 : 22;
-  // rough marker width: a rate pill, or the 28px dot target
-  const pinWidth = variant === "price" ? 76 : 28;
+  const radius = variant === "price" ? 30 : 20;
+  // rough marker width: a rate pill, or a 30px clinic pin
+  const pinWidth = variant === "price" ? 64 : 30;
 
   // create the map once the library loads
   useEffect(() => {
@@ -306,8 +306,11 @@ export default function MapCanvas({
         const box = card.getBoundingClientRect();
         const frame = map.getContainer().getBoundingClientRect();
         const gap = 12;
+        // a panel over the left edge also counts as outside the map
+        const leftGap = Math.max(gap, (fitPaddingRef.current?.left ?? 0) - 64);
         const dx =
-          Math.min(0, frame.right - gap - box.right) || Math.max(0, frame.left + gap - box.left);
+          Math.min(0, frame.right - gap - box.right) ||
+          Math.max(0, frame.left + leftGap - box.left);
         const dy =
           Math.min(0, frame.bottom - gap - box.bottom) || Math.max(0, frame.top + gap - box.top);
         if (dx || dy) map.panBy([-dx, -dy], { animate: !reducedMotion });
@@ -335,17 +338,20 @@ export default function MapCanvas({
     const engine = engineRef.current;
     if (!map || !engine) return;
     const allSame = group.members.every((m) => sameSpot(m, group.members[0]));
+    const pad = fitPadding;
     if (allSame) {
       map.easeTo({
         center: [group.lng, group.lat],
         zoom: Math.max(CLUSTER_MAX_ZOOM, map.getZoom() + 1),
+        // centre on the part of the map that is in view
+        offset: pad ? [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2] : [0, 0],
         animate: !reducedMotion,
       });
       return;
     }
     const bounds = new engine.LngLatBounds();
     for (const m of group.members) bounds.extend([m.lon, m.lat]);
-    map.fitBounds(bounds, { padding: 72, maxZoom: 16, animate: !reducedMotion });
+    map.fitBounds(bounds, { padding: pad ?? 72, maxZoom: 16, animate: !reducedMotion });
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -373,7 +379,7 @@ export default function MapCanvas({
                 aria-label={`${n} ${noun} here. Zoom in to see each one.`}
                 onClick={() => zoomInto(g)}
               >
-                <span className="tabular">{n}</span> {noun}
+                {n}
               </button>,
               el,
               g.key
@@ -407,7 +413,15 @@ export default function MapCanvas({
                 aria-expanded={openId === pin.id}
                 {...handlers}
               >
-                <span className="map-dot-mark" />
+                <span className="map-dot-mark">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                      <circle cx="5.2" cy="9.6" r="2.7" />
+                      <circle cx="12.8" cy="9.6" r="2.7" />
+                      <path d="M7.9 9.1q1.1-.9 2.2 0M2.5 9.2 1.9 7M15.5 9.2l.6-2.2" />
+                    </g>
+                  </svg>
+                </span>
                 <span className="map-dot-name" aria-hidden="true">
                   {pin.title}
                 </span>
@@ -428,7 +442,7 @@ export default function MapCanvas({
             <div className="map-card-body">
               <p className="map-card-title">{openPin.card.businessName}</p>
               {openPin.card.lines.map((line) => (
-                <p key={line} className="map-card-meta tabular">
+                <p key={line} className="map-card-meta">
                   {line}
                 </p>
               ))}

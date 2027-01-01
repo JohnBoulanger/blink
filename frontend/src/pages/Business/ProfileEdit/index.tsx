@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import api from "../../../utils/api";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import BackLink from "../../../components/BackLink";
-import "./style.css";
+import PageHeader from "../../../components/PageHeader";
 
 interface ProfileForm {
   business_name: string;
@@ -111,16 +110,10 @@ export default function BusinessProfileEdit() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="BusinessProfileEdit page-enter">
-      <BackLink to="/business/profile">Clinic profile</BackLink>
-      <header className="page-header">
-        <div className="page-header-text">
-          <h1>Edit profile</h1>
-          <p className="page-subtitle">Fields you leave empty keep their current value.</p>
-        </div>
-      </header>
+    <div className="BusinessProfileEdit">
+      <PageHeader title="Edit" crumbs={[{ to: "/business/profile", label: "Clinic profile" }]} />
 
-      <form onSubmit={handleSubmit} className="bpe-form">
+      <form onSubmit={handleSubmit} className="form-column">
         {error && (
           <p className="error-message" role="alert">
             {error}
@@ -128,11 +121,11 @@ export default function BusinessProfileEdit() {
         )}
         {success && (
           <p className="success-message" role="status">
-            Profile updated. Taking you back to your profile…
+            Saved.
           </p>
         )}
 
-        <div className="bpe-grid">
+        <div className="form-row">
           <div className="form-field">
             <label htmlFor="bpe-business-name">Clinic name</label>
             <input
@@ -144,7 +137,6 @@ export default function BusinessProfileEdit() {
               autoComplete="organization"
             />
           </div>
-
           <div className="form-field">
             <label htmlFor="bpe-owner-name">Owner name</label>
             <input
@@ -156,7 +148,9 @@ export default function BusinessProfileEdit() {
               autoComplete="name"
             />
           </div>
+        </div>
 
+        <div className="form-row">
           <div className="form-field">
             <label htmlFor="bpe-phone">Phone number</label>
             <input
@@ -168,19 +162,21 @@ export default function BusinessProfileEdit() {
               autoComplete="tel"
             />
           </div>
+        </div>
 
-          <div className="form-field bpe-wide">
-            <label htmlFor="bpe-address">Clinic address</label>
-            <input
-              id="bpe-address"
-              name="postal_address"
-              type="text"
-              value={form.postal_address}
-              onChange={handleChange}
-              autoComplete="street-address"
-            />
-          </div>
+        <div className="form-field">
+          <label htmlFor="bpe-address">Clinic address</label>
+          <input
+            id="bpe-address"
+            name="postal_address"
+            type="text"
+            value={form.postal_address}
+            onChange={handleChange}
+            autoComplete="street-address"
+          />
+        </div>
 
+        <div className="form-row">
           <div className="form-field">
             <label htmlFor="bpe-lat">Latitude</label>
             <input
@@ -200,7 +196,6 @@ export default function BusinessProfileEdit() {
               </p>
             )}
           </div>
-
           <div className="form-field">
             <label htmlFor="bpe-lon">Longitude</label>
             <input
@@ -220,13 +215,17 @@ export default function BusinessProfileEdit() {
               </p>
             )}
           </div>
-
-          <p className="field-hint bpe-wide" id="bpe-coords-hint">
-            Coordinates place your clinic on the map. You can copy them from any online map.
-          </p>
         </div>
 
-        <div className="bpe-actions">
+        <p className="field-hint" id="bpe-coords-hint">
+          The coordinates place your clinic on the map. You can copy them from any online map.
+        </p>
+
+        <div className="form-actions">
+          <button type="submit" className="btn-primary" disabled={saving}>
+            {saving && <span className="btn-spinner" aria-hidden="true" />}
+            {saving ? "Saving…" : "Save changes"}
+          </button>
           <button
             type="button"
             className="btn-secondary"
@@ -234,10 +233,6 @@ export default function BusinessProfileEdit() {
             disabled={saving}
           >
             Cancel
-          </button>
-          <button type="submit" className="btn-primary" disabled={saving}>
-            {saving && <span className="btn-spinner" aria-hidden="true" />}
-            {saving ? "Saving…" : "Save changes"}
           </button>
         </div>
       </form>

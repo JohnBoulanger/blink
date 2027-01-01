@@ -1,32 +1,16 @@
-/* admin settings: one hairline row per setting with its own save */
-
-.AdminSettings {
-  max-width: 880px;
-}
-
 .as-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 400px) auto;
   align-items: center;
-  gap: var(--space-2) var(--space-8);
-  padding: var(--space-5) 0;
-}
-
-.as-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  gap: var(--space-2) var(--space-10);
+  padding-block: 14px;
 }
 
 .as-label {
   font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-ink);
 }
 
 .as-description {
-  max-width: 52ch;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
@@ -37,59 +21,40 @@
   gap: var(--space-3);
 }
 
-/* the unit sits inside the field, on the right */
 .as-input-wrap {
-  position: relative;
-  width: 160px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .as-input {
-  padding-right: 72px;
-  font-variant-numeric: tabular-nums;
+  width: 80px;
 }
 
 .as-unit {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  font-size: var(--text-sm);
+  width: 56px;
   color: var(--color-text-secondary);
-  transform: translateY(-50%);
-  pointer-events: none;
 }
 
 .as-save {
-  min-height: 44px;
-  min-width: 80px;
+  min-height: var(--control-height);
 }
 
 .as-saved {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  width: 64px;
   font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-ink);
+  color: var(--color-success);
 }
 
 .as-error {
-  grid-column: 1 / -1;
-  justify-self: end;
+  grid-column: 2;
 }
 
 @media (max-width: 768px) {
   .as-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  .as-input-wrap {
-    flex: 1;
-    width: auto;
   }
 
   .as-error {
-    justify-self: start;
+    grid-column: 1;
   }
 }

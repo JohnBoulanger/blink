@@ -136,17 +136,7 @@ class JobService {
       },
     });
 
-    // at most two shifts per clinic, so one clinic does not fill the list
-    const perBusiness = new Map();
-    const spread = jobs
-      .filter((job) => {
-        const count = perBusiness.get(job.businessId) ?? 0;
-        perBusiness.set(job.businessId, count + 1);
-        return count < 2;
-      })
-      .slice(0, 8);
-
-    const results = spread.map((job) => ({
+    const results = jobs.map((job) => ({
       id: job.id,
       position_type: {
         id: job.positionType.id,

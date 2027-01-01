@@ -1,113 +1,87 @@
-/* clinic directory: photo cards beside a sticky map */
-
-.BusinessList {
+.bl-head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bl-filters {
+  flex-shrink: 0;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.bl-filters .Select {
+  flex-shrink: 0;
 }
 
 .bl-layout {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr) 460px;
   gap: var(--space-8);
   align-items: start;
 }
 
-.bl-grid {
+.bl-rows {
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-10) var(--space-6);
 }
 
-/* the card bleeds 8px past its cell so the hover shadow has room */
-.bl-card {
+.bl-rows > li {
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.bl-row {
   display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: 10px;
+}
+
+.bl-row:hover,
+.bl-row.active {
+  color: var(--color-ink);
+  background: var(--color-surface-subtle);
+}
+
+.bl-row-photo {
+  width: 72px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+.bl-row-text {
+  display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 2px;
-  height: calc(100% + 16px);
-  margin: -8px;
-  padding: 8px;
-  border-radius: calc(var(--radius-card) + 6px);
-  color: var(--color-ink);
-  text-decoration: none;
-  transition:
-    box-shadow 0.25s var(--ease-out),
-    transform 0.25s var(--ease-out);
+  min-width: 0;
 }
 
-.bl-card:hover,
-.bl-card.active {
-  color: var(--color-ink);
-  box-shadow: var(--shadow-tier);
-  transform: translateY(-2px);
+.bl-row-name {
+  font-weight: 500;
 }
 
-.bl-card .ClinicPhoto {
-  margin-bottom: var(--space-3);
-}
-
-.bl-card-name {
-  font-size: var(--text-md);
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.bl-card-meta {
-  font-size: var(--text-md);
-  line-height: 1.35;
+.bl-row-meta {
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
-/* loading */
-.bl-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bl-skeleton-photo,
-.bl-skeleton-line {
-  display: block;
-  background: var(--color-surface-muted);
-}
-
-.bl-skeleton-photo {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-card);
-}
-
-.bl-skeleton-line {
-  width: 70%;
-  height: 12px;
-  border-radius: var(--radius-full);
-}
-
-.bl-skeleton-line-short {
-  width: 45%;
-}
-
-/* map */
 .bl-map {
   position: sticky;
-  top: calc(var(--topbar-height) + var(--space-6));
+  top: calc(var(--topbar-height) + var(--space-4));
+  padding-top: var(--space-4);
 }
 
 .bl-map-frame {
-  height: min(640px, calc(100vh - var(--topbar-height) - var(--space-12)));
-  min-height: 420px;
+  height: min(620px, calc(100vh - var(--topbar-height) - 64px));
 }
 
-@media (hover: none) {
-  .bl-card:hover {
-    box-shadow: none;
-    transform: none;
-  }
-}
-
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .bl-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
+    gap: 0;
   }
 
   .bl-map {
@@ -116,30 +90,17 @@
   }
 
   .bl-map-frame {
-    height: 300px;
-    min-height: 0;
+    height: 240px;
   }
 }
 
-@media (max-width: 480px) {
-  .bl-grid {
-    gap: var(--space-6) var(--space-3);
+@media (max-width: 560px) {
+  .bl-filters {
+    flex-shrink: 0;
+    width: 100%;
   }
 
-  .bl-card {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
-  .bl-card:hover,
-  .bl-card.active {
-    box-shadow: none;
-    transform: none;
-  }
-
-  .bl-card-name,
-  .bl-card-meta {
-    font-size: var(--text-sm);
+  .bl-row-phone {
+    display: none;
   }
 }

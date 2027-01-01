@@ -1,6 +1,6 @@
 import type { StatusTone } from "../components/StatusBadge";
 
-// raw api statuses mapped to a dot tone and a readable label
+// raw api statuses mapped to a mark and a readable label
 export interface StatusInfo {
   label: string;
   tone: StatusTone;
@@ -9,7 +9,7 @@ export interface StatusInfo {
 export const JOB_STATUS: Record<string, StatusInfo> = {
   open: { label: "Open", tone: "pending" },
   filled: { label: "Filled", tone: "success" },
-  completed: { label: "Completed", tone: "success" },
+  completed: { label: "Completed", tone: "plain" },
   expired: { label: "Expired", tone: "ended" },
   cancelled: { label: "Cancelled", tone: "ended" },
 };
@@ -22,7 +22,7 @@ export const QUAL_STATUS: Record<string, StatusInfo> = {
   rejected: { label: "Rejected", tone: "ended" },
 };
 
-// unknown values fall back to a pending dot with the raw label
+// unknown values fall back to a pending mark with the raw label
 export function getStatus(map: Record<string, StatusInfo>, value: string): StatusInfo {
   return map[value] ?? { label: value, tone: "pending" };
 }

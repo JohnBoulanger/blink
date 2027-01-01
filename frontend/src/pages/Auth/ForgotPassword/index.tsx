@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import api from "../../../utils/api";
 import AuthCard from "../../../components/AuthCard";
-import "./style.css";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();

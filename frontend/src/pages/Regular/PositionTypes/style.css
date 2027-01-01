@@ -1,85 +1,37 @@
-/* positions: hairline rows with the user's qualification status */
-
-.RegularPositionTypes {
-  max-width: 880px;
-}
-
-.rpt-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-6);
-}
-
-.rpt-subtitle {
-  max-width: 60ch;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.rpt-list {
-  list-style: none;
-  border-top: 1px solid var(--color-border);
-}
-
 .rpt-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-border);
+  padding-block: 12px;
 }
 
 .rpt-row-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
-  min-height: 44px;
-}
-
-.rpt-row-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  gap: var(--space-2) var(--space-6);
 }
 
 .rpt-row-text h2 {
-  font-family: var(--font-body);
   font-size: var(--text-base);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .rpt-description {
-  max-width: 65ch;
   font-size: var(--text-sm);
-  line-height: 1.5;
   color: var(--color-text-secondary);
 }
 
+/* the status and the link line up down the list */
 .rpt-row-side {
+  display: grid;
+  grid-template-columns: 112px 56px;
+  align-items: center;
+  gap: var(--space-4);
   flex-shrink: 0;
 }
 
-.rpt-own,
-.rpt-success {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  font-size: var(--text-sm);
-}
-
-.rpt-manage {
-  font-weight: 500;
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.rpt-request {
-  min-height: 36px;
+.rpt-row-side .text-link {
+  grid-column: 2;
+  justify-self: end;
 }
 
 .rpt-create-form {
@@ -87,14 +39,11 @@
   flex-direction: column;
   gap: var(--space-2);
   max-width: 560px;
+  padding-block: var(--space-3) var(--space-2);
 }
 
-.rpt-note-label {
-  font-size: var(--text-sm);
-}
-
-.rpt-note-input {
-  font-size: var(--text-sm);
+.rpt-create-form textarea {
+  min-height: 60px;
 }
 
 .rpt-create-actions {
@@ -105,17 +54,11 @@
 @media (max-width: 768px) {
   .rpt-row-main {
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-3);
+    align-items: stretch;
   }
 
-  .rpt-request,
-  .rpt-create-actions .btn-sm {
-    min-height: 44px;
-  }
-
-  .rpt-own,
-  .rpt-success {
-    min-height: 44px;
+  .rpt-row-side {
+    display: flex;
+    min-height: 32px;
   }
 }

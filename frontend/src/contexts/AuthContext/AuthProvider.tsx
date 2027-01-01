@@ -69,13 +69,14 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     }
   }
 
-  // log the user in via /auth/tokens
+  // log the user in via /auth/tokens and return their role
   async function login(email: string, password: string) {
     try {
       const response = await api.post("/auth/tokens", { email, password });
       localStorage.setItem("token", response.data.token);
       setToken(response.data.token);
       await loadUser();
+      return decodeToken(response.data.token).role as string;
     } catch (err) {
       if (axios.isAxiosError(err)) {
         throw new Error(err.response?.data?.error || "Login failed");
